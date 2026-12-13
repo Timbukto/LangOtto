@@ -1,0 +1,12 @@
+# Upstream reference clone (not vendored)
+reference/
+
+# Installer binaries (re-downloadable; URLs/hashes in SCAN_NOTES.md)
+downloads/
+
+# Screenshots + pilot-worker runtime state (pilot_cmd.json, worker logs, etc.)
+captures/
+
+# Local tooling state
+.opencode/
+*.log
