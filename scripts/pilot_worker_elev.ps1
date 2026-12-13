@@ -1,6 +1,6 @@
 # Elevated pilot worker: polls captures\pilot_cmd.json, executes click/capture via PostMessage, writes worker_done.json.
 # Stop by creating captures\worker.stop
-$base = "C:\Users\timda\projects\LangOtto\captures"
+$base = Join-Path $PSScriptRoot "..\captures"
 $cmdPath = "$base\pilot_cmd.json"
 $donePath = "$base\worker_done.json"
 $stopPath = "$base\worker.stop"

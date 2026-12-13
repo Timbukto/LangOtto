@@ -1,7 +1,7 @@
 param(
   [Parameter(Mandatory=$true)][double]$RelX,
   [Parameter(Mandatory=$true)][double]$RelY,
-  [string]$OutPath = "C:\Users\timda\projects\LangOtto\captures\after_click.png",
+  [string]$OutPath = "$PSScriptRoot\..\captures\after_click.png",
   [int]$WaitMs = 1800
 )
 Add-Type @"

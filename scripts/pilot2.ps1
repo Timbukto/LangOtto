@@ -1,7 +1,7 @@
 param(
   [double]$RelX = -1,
   [double]$RelY = -1,
-  [string]$OutPath = "C:\Users\timda\projects\LangOtto\captures\pilot2.png",
+  [string]$OutPath = "$PSScriptRoot\..\captures\pilot2.png",
   [int]$WaitMs = 2000,
   [switch]$NoClick
 )

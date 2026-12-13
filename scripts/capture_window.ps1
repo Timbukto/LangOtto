@@ -1,5 +1,5 @@
 param(
-  [string]$OutPath = "C:\Users\timda\projects\LangOtto\captures\main_current.png",
+  [string]$OutPath = "$PSScriptRoot\..\captures\main_current.png",
   [string]$ProcessName = "Langrisser"
 )
 

@@ -1,7 +1,7 @@
 param(
   [Parameter(Mandatory=$true)][double]$RelX,
   [Parameter(Mandatory=$true)][double]$RelY,
-  [string]$OutPath = "C:\Users\timda\projects\LangOtto\captures\elev_click.png",
+  [string]$OutPath = "$PSScriptRoot\..\captures\elev_click.png",
   [int]$WaitMs = 2500
 )
 $logPath = "$OutPath.log.txt"

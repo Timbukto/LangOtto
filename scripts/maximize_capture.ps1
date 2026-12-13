@@ -1,4 +1,4 @@
-param([string]$OutPath = "C:\Users\timda\projects\LangOtto\captures\main_max.png")
+param([string]$OutPath = "$PSScriptRoot\..\captures\main_max.png")
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type @"

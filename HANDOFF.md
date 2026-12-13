@@ -102,3 +102,10 @@ log in manually, then automate mail, friendship summon, daily missions, Secret R
 ## Notes
 - Reboot was done by user after GitHub login in browser; no agent-side GitHub auth is needed.
 - Nothing was left running in background at handoff.
+- Desktop clone (2026-12-13): scripts use `$PSScriptRoot`-relative `captures\` paths
+  (no hardcoded username). Cursor coordinates are window-relative fractions of the
+  1302x776 window rect (1280x720 client @150% DPI on the laptop), computed from the
+  live window rect each click, so they scale to another machine IF the game runs
+  windowed at the same 1280x720 client size. Different DPI/title-bar height can shift
+  small targets a few px — re-pinpoint small icons by crop on the first desktop run.
+  Game must still be launched elevated (launcher) and worker relaunched elevated (1 UAC).

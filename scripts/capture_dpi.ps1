@@ -1,4 +1,4 @@
-param([string]$OutPath = "C:\Users\timda\projects\LangOtto\captures\main_dpi.png")
+param([string]$OutPath = "$PSScriptRoot\..\captures\main_dpi.png")
 
 Add-Type @"
 using System;
