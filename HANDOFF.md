@@ -8,6 +8,9 @@ log in manually, then automate mail, friendship summon, daily missions, Secret R
 
 > Read `<clone-dir>\LangOtto\HANDOFF.md` and `SCAN_NOTES.md` in this workspace.
 > Verify the state listed there (game at `C:\langrisser`, reference projects, no re-cloning).
+> Step 0 first: de-escalate the launcher (`scripts\setup_no_uac.ps1`, once per Windows
+> user), launch with no UAC, and run `scripts\check_elevation.ps1` from the driving
+> shell (expect `VERDICT OK (de-escalated)`). All automation runs at normal integrity.
 > Then continue from "Pending checklist" step 1. Do not redo the installer download,
 > binary scan, or reference-project cleanup that are already done.
 
@@ -37,6 +40,13 @@ log in manually, then automate mail, friendship summon, daily missions, Secret R
   full-size bundles are `.de` (29.1 MB) / `.ru` (31.6 MB) / others ~28 MB. Parse a
   full-size locale bundle (`.de`/`.ru`) for structure, `.en` for English strings.
 - No named anti-cheat DLL seen in Plugins; protection = Obfuz + valid HK/GlobalSign signatures + PDLauncher.
+- Elevation (UPDATED 2026-12-14): `PDLauncher.exe` manifest is `requireAdministrator`
+  (`Langrisser.exe` itself is `asInvoker` and inherits the launcher's token).
+  Step 0 — per-user `RUNASINVOKER` shim for `PDLauncher.exe` + `PDLaunch.bin`
+  (`scripts\setup_no_uac.ps1` / `.reg` files) — makes the game run at Elevation=0
+  with **no game files modified**; verified on the desktop (launcher patching,
+  capture, foreground, clicks, and the pilot worker all work at normal integrity).
+  Check any session with `scripts\check_elevation.ps1`.
 - Installer (already done, do NOT redo): from https://langrisser.zlongame.com/main.html PC button,
   SHA256 in SCAN_NOTES.md, installed to default `C:\langrisser`.
 
@@ -56,6 +66,9 @@ log in manually, then automate mail, friendship summon, daily missions, Secret R
 - Supervised MVP first (watch it run, kill-switch), unattended scheduling only later.
 - "Anything that works" on method (vision first; decompile/hook allowed) — ban risk acknowledged.
 - Install location `C:\langrisser` is intended (short path, no Program Files).
+- De-escalated (Step 0) is the **default operating mode** on every machine
+  (2026-12-14): game Elevation=0, worker/scripts at normal integrity, no UAC.
+  Elevated worker = fallback only for a not-yet-de-escalated install.
 
 ## Pending checklist (continue here)
 
@@ -66,10 +79,15 @@ log in manually, then automate mail, friendship summon, daily missions, Secret R
    `reference\MaaLangrisser\README.md`, and this file exist. No process should be running.
    DONE 2026-12-11: all present, no game process running. NOTE discrepancy — see
    SCAN_NOTES.md post-reboot section: `configdata_configdata_abs.en` is 10,299 B, not 26.8 MB.
-3. User launches `C:\langrisser\Langrisser.lnk`, logs in manually, gets to main screen,
-   sets a fixed window resolution, tells agent "at main screen".
+3. STEP 0 FIRST: apply the de-escalation shim (`scripts\setup_no_uac.ps1`, once per
+   Windows user; close the game first). User then launches `C:\langrisser\Langrisser.lnk`
+   (no UAC expected under the shim), logs in manually, gets to main screen,
+   sets a fixed window resolution, tells agent "at main screen". Before driving,
+   agent runs `scripts\check_elevation.ps1` (expect de-escalated OK).
    DONE 2026-12-12: server corrected to the intended server / the main character Lv70 by agent pilot
    (game must be piloted ELEVATED — see SCAN_NOTES pilot section, worker script).
+   SUPERSEDED 2026-12-14: elevated piloting was the pre-shim workaround; de-escalated
+   piloting (Step 0) is now the default, elevated worker is fallback only.
    Fixed client resolution 1280x720 (window 1302x776 physical @150% DPI).
 4. Agent captures PC-window screenshots, maps MaaLangrisser pipelines/tasks to PC screens.
    IN PROGRESS/DONE for: title/server select, main, mail, summon/friendship, World map,
@@ -95,6 +113,10 @@ log in manually, then automate mail, friendship summon, daily missions, Secret R
    not x2. Missions bread amounts vary by account/day (the main account +70, the alt character +50 on claim #1).
    Since also executed: GoF shard sweeps, Floating Realm, Arena x5, Friends, Time Rift
    x3 round-robin + Map Event equipment sweep + final Missions claim (the main account + alt-account runs).
+   UPDATE 2026-12-14 (de-escalated mode): worker runs at normal integrity against the
+   de-escalated game (no per-session UAC); it logs `ELEVATION CHECK` per command and
+   warns on mismatch. Template/check layer Phase 1 has since landed
+   (`scripts\lib_template.ps1`, `assets\checks.json`) inside the same worker.
 7. Expand task-by-task from MaaLangrisser list; only then consider scheduling/unattended mode.
    FUTURE (advanced, user 2026-12-12): Gate of Fate sweeps to build character stars —
    per-hero max-gate sweeps by user priority. See SCAN_NOTES "Future planning — Gate of Fate".
@@ -108,4 +130,10 @@ log in manually, then automate mail, friendship summon, daily missions, Secret R
   live window rect each click, so they scale to another machine IF the game runs
   windowed at the same 1280x720 client size. Different DPI/title-bar height can shift
   small targets a few px — re-pinpoint small icons by crop on the first desktop run.
-  Game must still be launched elevated (launcher) and worker relaunched elevated (1 UAC).
+  Desktop verified 2026-12-14: window 1316x823 physical incl. title bar (1280x720
+  client); an accidental resize had persisted as 2047x818 in the Unity Screenmanager
+  registry values (`HKCU\Software\BlackJack\Langrisser`) — reset to 1280x720 with the
+  game closed. SUPERSEDES the elevated-launch note: after Step 0 the game launches
+  non-elevated (no UAC) and the worker relaunches at normal integrity (0 UAC);
+  verified live with a normal-shell announcement dismiss click and a worker
+  PrintWindow capture of the login screen. See SCAN_NOTES "Desktop de-escalation".

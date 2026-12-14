@@ -1,3 +1,6 @@
+# One-shot ELEVATED click variant - fallback only, for when the game still runs
+# elevated. Preferred mode (Step 0 de-escalated game): use pilot_worker_elev.ps1
+# or the normal-integrity pilot/capture scripts from a regular shell (no UAC).
 param(
   [Parameter(Mandatory=$true)][double]$RelX,
   [Parameter(Mandatory=$true)][double]$RelY,

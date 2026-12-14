@@ -63,3 +63,4 @@ if ($p) {
   $err2 = [System.Runtime.InteropServices.Marshal]::GetLastWin32Error()
   Write-Output "PostMessage WM_MOUSEMOVE to Langrisser=$posted err=$err2 FG=$([Diag]::GetForegroundWindow()) hwnd=$($p.MainWindowHandle)"
 }
+Write-Output "GUIDANCE: preferred state is game Elevation=0 + shell Elevation=0 (Step 0: scripts\setup_no_uac.ps1, then close+relaunch the game). If game=1 and shell=0, either de-escalate or run the worker elevated (fallback). Quick verdict: scripts\check_elevation.ps1"

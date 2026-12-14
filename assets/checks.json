@@ -1,5 +1,5 @@
 {
-  "_doc": "Token-light verified chunks. Check steps run inside the elevated worker: canonical 1280x720 client frame, template SAD score + pixel probes. Any check failure aborts the sequence, saves captures/exceptions/cmd<id>-step<n>.png, and writes status=error (agent reads only the exception). Click/drag coords stay window-relative (0-1 of window rect); check ROIs/probes are canonical client coords (0-1280, 0-720). Set focus=false on check steps (PrintWindow works unfocused).",
+  "_doc": "Token-light verified chunks. Check steps run inside the pilot worker (normal integrity in the preferred de-escalated Step 0 mode; elevated only as fallback when the game itself is still elevated): canonical 1280x720 client frame, template SAD score + pixel probes. Any check failure aborts the sequence, saves captures/exceptions/cmd<id>-step<n>.png, and writes status=error (agent reads only the exception). Click/drag coords stay window-relative (0-1 of window rect); check ROIs/probes are canonical client coords (0-1280, 0-720). Set focus=false on check steps (PrintWindow works unfocused).",
   "chunks": {
     "mail": {
       "steps": [

@@ -1,8 +1,11 @@
 # LangOtto
 
 Unofficial, fan-made **supervised** daily-automation pilot for **Langrisser Mobile
-(Global/EN, PC client)** — a playbook plus an elevated PowerShell pilot worker that
-clicks/captures the game window from JSON command sequences.
+(Global/EN, PC client)** — a playbook plus a PowerShell pilot worker that
+clicks/captures the game window from JSON command sequences. **Step 0 (do this
+first): de-escalate the launcher so the game runs WITHOUT admin/UAC** — then the
+worker and all scripts run from a normal shell. The old elevated-worker flow
+remains as a fallback for machines where the shim hasn't been applied.
 
 > Not affiliated with Zlongame, BlackJack, or the Langrisser publishers. Use at your
 > own risk: game automation can violate the game's terms of service and carries ban
@@ -19,6 +22,12 @@ verified (screenshot-checked, on two accounts, 2026-12-12):
   sweeps) → Training ×1 → Bonding → Gate of Fate shard sweeps (top-3 heroes) →
   Floating Realm Quick Claim → Arena ×5 auto-battle → Friends give/claim →
   Time Rift Elite round-robin ×3 → Map Event salad sweeps.
+- **De-escalated mode verified on the desktop (2026-12-14):** with the Step 0
+  `RUNASINVOKER` shim applied, `Langrisser.exe` runs at Elevation=0 (no UAC) and
+  the worker, captures, foregrounding, and SendInput clicks all work from a
+  normal-integrity shell — including a worker `PrintWindow` capture of the login
+  screen. `scripts\check_elevation.ps1` reports the state/verdict and the worker
+  logs a WARNING on any elevation mismatch.
 - The exact click coordinates (window-relative fractions), sweep costs, daily caps,
   and gotchas are documented in [`SCAN_NOTES.md`](SCAN_NOTES.md) ("Daily routine V1"
   and the dated research logs). [`HANDOFF.md`](HANDOFF.md) is the session-restart
@@ -28,12 +37,19 @@ The next planned step (not yet built) is a standalone template/OCR script so the
 routine can run without an agent issuing per-click screenshots. Escalation to
 unattended scheduling is deliberately later.
 
-## Why PowerShell + an elevated worker?
+## Why PowerShell + a pilot worker (and why Step 0 comes first)
 
-The PC client's `Langrisser.exe` runs **elevated** (its launcher forces it), so a
-normal-integrity shell cannot move the cursor or post input to it (`ACCESS_DENIED`).
-The proven pattern is one elevated worker process (one UAC prompt per session) that
-polls a JSON file and performs clicks/drags/wheel input plus screenshots:
+By default the PC client's `Langrisser.exe` runs **elevated** (its launcher
+manifest is `requireAdministrator`), so a normal-integrity shell cannot move the
+cursor or post input to it (`ACCESS_DENIED`) — originally this forced one
+elevated worker process per session (one UAC prompt). **Step 0 removes that root
+cause:** a per-user `RUNASINVOKER` shim (below) makes the launcher start the game
+non-elevated, after which the worker polls `captures\pilot_cmd.json` and performs
+clicks/drags/wheel/checks plus screenshots at **normal integrity — no UAC at all**.
+The worker (`scripts\pilot_worker_elev.ps1`, name kept for compatibility) logs an
+elevation check at startup and per command, and warns loudly on mismatch.
+Elevated operation remains documented only as a fallback for machines that have
+not applied Step 0.
 
 - Coordinates are **window-relative fractions** of the live game window rect, so
   they scale with window size — calibrated for a **1280×720 client area, windowed**
@@ -52,10 +68,71 @@ polls a JSON file and performs clicks/drags/wheel input plus screenshots:
 - Langrisser Mobile PC client installed from the official site
   (<https://langrisser.zlongame.com/main.html>, PC button). The author's install is
   at `C:\langrisser`; adjust to yours. Installer hashes are in `SCAN_NOTES.md`.
-- Game running **windowed at 1280×720 client resolution**, launched elevated
-  (the launcher shortcut already does this)
+- Game running **windowed at 1280×720 client resolution**, launched via the
+  launcher shortcut **after Step 0** (non-elevated, no UAC expected; on an
+  un-shimmed install it runs elevated and the worker fallback applies)
 - Manual login — the bot starts only after you are in-game. Login/captcha/2FA are
   always yours.
+
+## Step 0 (first): run the launcher without admin / UAC elevation
+
+Do this before anything else, on every machine. By default the shortcut launches
+`Launcher\PDLauncher.exe`, whose manifest is `requireAdministrator` — so UAC
+prompts and `Langrisser.exe` runs elevated, which means normal-integrity tools
+(including these scripts) can't fully control it. A per-user `RUNASINVOKER`
+compatibility shim suppresses that elevation. **No game files are modified**
+(signatures stay intact, and the launcher still self-updates and patches the game
+as normal — the shim is path-based, so it survives updates).
+
+1. Close Langrisser completely first.
+2. Apply the shim — preferred, the bundled setup script:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\setup_no_uac.ps1
+   ```
+
+   Equivalents: double-click [`scripts\disable-uac-elevation.reg`](scripts/disable-uac-elevation.reg)
+   and approve the registry prompt, or run manually in PowerShell:
+
+   ```powershell
+   $k = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers'
+   New-Item -Path $k -Force | Out-Null
+   New-ItemProperty -Path $k -Name 'C:\langrisser\Launcher\PDLauncher.exe' -Value '~ RUNASINVOKER' -Force
+   New-ItemProperty -Path $k -Name 'C:\langrisser\Launcher\PDLaunch.bin' -Value '~ RUNASINVOKER' -Force
+   ```
+
+   Both entries are needed: `PDLaunch.bin` is an identical copy of the launcher
+   used for self-updates. If your game is installed somewhere other than
+   `C:\langrisser`, pass `-InstallDir <path>` to the setup script (or adjust the
+   paths above).
+
+3. Launch via the shortcut as usual — no UAC prompt expected. Verify the state
+   from the shell that will drive the pilot (expect `VERDICT OK (de-escalated)`,
+   exit code 0):
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\check_elevation.ps1
+   ```
+
+   (Manual alternative: Task Manager → Details tab → enable the **Elevated**
+   column → `Langrisser.exe` should show **No**.)
+
+Notes:
+
+- This is **per Windows user account** — repeat it for each account that launches
+  the game.
+- The `.reg` files are in standard UTF-16LE registry format, so they look binary
+  in a text view/download them as-is. If you copy text manually, use the
+  PowerShell version above instead.
+- Revert anytime with `scripts\setup_no_uac.ps1 -Undo`,
+  [`scripts\restore-uac-elevation.reg`](scripts/restore-uac-elevation.reg), or by
+  deleting the two values from
+  `HKCU\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers`.
+- All automation in this repo assumes this state first and **checks** it:
+  `check_elevation.ps1` exits non-zero on mismatch/no-process, and the worker
+  logs `ELEVATION CHECK` + a WARNING per command if the game is elevated while
+  the worker is not. Only sustained mismatch should fall back to running the
+  worker elevated.
 
 ## Quick start
 
@@ -66,21 +143,33 @@ polls a JSON file and performs clicks/drags/wheel input plus screenshots:
    cd LangOtto
    ```
 
-2. Launch the game (elevated, via its launcher shortcut), log in manually, and get
-   to the main screen. Set the client resolution to 1280×720 windowed.
+2. **Step 0 first** (see above): close the game, run
+   `scripts\setup_no_uac.ps1` once per Windows user, then launch via the shortcut
+   (**no UAC expected**), log in manually, and get to the main screen. Keep the
+   client at 1280×720 windowed. (If a past resize skewed it, the game persists
+   window size/position in `HKCU\Software\BlackJack\Langrisser` Screenmanager
+   values — with the game closed, reset Width/Height = 1280/720.)
 
-3. Smoke-test capture (safe with the game closed — prints `NO_PROCESS`):
+3. Verify elevation state + smoke-test capture (capture is safe with the game
+   closed — prints `NO_PROCESS`):
 
    ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\check_elevation.ps1
+   # expect: VERDICT OK (de-escalated), exit 0
    powershell -ExecutionPolicy Bypass -File scripts\capture_dpi.ps1
    # writes captures\main_dpi.png
    ```
 
-4. Start the worker **elevated** (approve the one UAC prompt):
+4. Start the worker at **normal integrity** (no UAC in de-escalated mode):
 
    ```powershell
-   Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','scripts\pilot_worker_elev.ps1'
+   Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','scripts\pilot_worker_elev.ps1'
    ```
+
+   Fallback only, if `check_elevation.ps1` reports a mismatch because the game
+   still runs elevated (shim not applied): start it elevated instead —
+   `Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','scripts\pilot_worker_elev.ps1'`
+   — and approve the one UAC prompt.
 
    It creates `captures\` on first run, writes `captures\worker.log.txt`, and sets
    `captures\worker_done.json` to `{"id":0,"status":"ready"}`.
@@ -121,13 +210,16 @@ polls a JSON file and performs clicks/drags/wheel input plus screenshots:
 
 | Script | Purpose |
 |---|---|
-| `scripts\pilot_worker_elev.ps1` | **Main entry point.** Elevated persistent worker: polls `captures\pilot_cmd.json`, executes click/drag/wheel/sequence (optional focus-blip), captures screenshots, writes `worker_done.json`. Stop via `captures\worker.stop`. |
-| `scripts\pilot_elev.ps1` | One-shot elevated PostMessage click at `(RelX, RelY)` + screenshot + log. |
+| `scripts\setup_no_uac.ps1` | **Step 0.** Applies (or with `-Undo`, removes) the `RUNASINVOKER` shim for `PDLauncher.exe` + `PDLaunch.bin`. Takes effect next launch. |
+| `scripts\check_elevation.ps1` | Reports shell vs. game elevation + shim state with a verdict (exit 0 = matched/de-escalated OK, 1 = mismatch/no process). Run it first every session. |
+| `scripts\pilot_worker_elev.ps1` | **Main entry point.** Persistent worker: polls `captures\pilot_cmd.json`, executes click/drag/wheel/sequence/check (optional focus-blip), captures screenshots, writes `worker_done.json`. Run at normal integrity in de-escalated mode; RunAs only as fallback vs. an elevated game. Logs elevation checks and warns on mismatch. Filename kept for compatibility. Stop via `captures\worker.stop`. |
+| `scripts\pilot_elev.ps1` | One-shot **elevated** PostMessage click at `(RelX, RelY)` + screenshot + log. Fallback variant; prefer the worker/normal scripts after Step 0. |
 | `scripts\capture_dpi.ps1` | DPI-aware (per-monitor) screenshot of the game window. |
 | `scripts\capture_window.ps1` | Screenshot via `PrintWindow` with screen-copy fallback; lists processes. |
 | `scripts\maximize_capture.ps1` | Maximizes the game window, then screenshots it. |
 | `scripts\pilot.ps1` / `pilot2.ps1` / `pilot_post.ps1` | Earlier one-shot click prototypes (SendInput / `mouse_event` / PostMessage variants) kept as reference — mostly superseded by the worker. |
-| `scripts\diag_input.ps1` / `diag_abs.ps1` | Diagnostics: elevation levels of you vs. the game, cursor/input reachability. Useful if clicks "do nothing". |
+| `scripts\diag_input.ps1` / `diag_abs.ps1` | Diagnostics: elevation levels of you vs. the game, cursor/input reachability. Useful if clicks "do nothing". (For a quick verdict without moving the cursor, use `check_elevation.ps1`.) |
+| `scripts\disable-uac-elevation.reg` / `restore-uac-elevation.reg` | Double-click form of the Step 0 shim (or its revert). See Step 0 above; UTF-16LE format is required by `regedit`. |
 
 All paths are `$PSScriptRoot`-relative (`captures\` lives next to the repo root and
 is gitignored, along with `reference\` and `downloads\`).
@@ -136,6 +228,10 @@ is gitignored, along with `reference\` and `downloads\`).
 
 From `SCAN_NOTES.md` — don't relearn these:
 
+- **Step 0 first, every machine/session:** de-escalate (`setup_no_uac.ps1`), launch
+  without UAC, then run `check_elevation.ps1` from the driving shell (expect
+  `VERDICT OK (de-escalated)`). On mismatch, fix the state — don't just elevate
+  the worker and carry on; the elevated path is the fallback, not the default.
 - **Never spend paid currency unconfirmed.** Verify the confirm dialog (stage name
   included) before every sweep; screenshot each step while supervised.
 - **Sweep MAX only.** Scroll the stage list to the bottom/highest cleared stage

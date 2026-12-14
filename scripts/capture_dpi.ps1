@@ -1,3 +1,6 @@
+# DPI-aware window screenshot. Preferred mode: de-escalated game (Elevation=0,
+# Step 0) + normal shell. If SetForegroundWindow=False / wrong window content,
+# check elevation mismatch with scripts\check_elevation.ps1.
 param([string]$OutPath = "$PSScriptRoot\..\captures\main_dpi.png")
 
 Add-Type @"

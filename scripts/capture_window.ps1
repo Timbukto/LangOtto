@@ -1,3 +1,6 @@
+# Window screenshot (PrintWindow, screen-copy fallback). Preferred mode:
+# de-escalated game (Elevation=0, Step 0) + normal shell; see check_elevation.ps1
+# if foreground/capture looks wrong (elevation mismatch).
 param(
   [string]$OutPath = "$PSScriptRoot\..\captures\main_current.png",
   [string]$ProcessName = "Langrisser"
