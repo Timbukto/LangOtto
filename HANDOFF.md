@@ -6,14 +6,14 @@ log in manually, then automate mail, friendship summon, daily missions, Secret R
 
 ## How to restart (paste this to the agent)
 
-> Read `C:\Users\timda\projects\LangOtto\HANDOFF.md` and `SCAN_NOTES.md` in this workspace.
+> Read `<clone-dir>\LangOtto\HANDOFF.md` and `SCAN_NOTES.md` in this workspace.
 > Verify the state listed there (game at `C:\langrisser`, reference projects, no re-cloning).
 > Then continue from "Pending checklist" step 1. Do not redo the installer download,
 > binary scan, or reference-project cleanup that are already done.
 
 ## Verified state at handoff
 
-- Workspace: `C:\Users\timda\projects\LangOtto`
+- Workspace: `<clone-dir>\LangOtto`
   - `SCAN_NOTES.md` — full first-pass scan record (read this first)
   - `HANDOFF.md` — this file
   - `downloads\Langrisser_Setup_un_ob.zip` + `downloads\extracted\Langrisser_Setup.1.31.0.exe`
@@ -21,7 +21,7 @@ log in manually, then automate mail, friendship summon, daily missions, Secret R
 - Game installed: `C:\langrisser` — launcher at `Launcher\PDLauncher.exe`, shortcut
   `C:\langrisser\Langrisser.lnk`; game in `client\`.
   Base game downloaded, user reached login screen once, quit cleanly. No game process running at handoff.
-- Old empty folder `C:\Users\timda\projects\New folder` may still exist (was locked by user's
+- Old empty folder `<clone-dir>\New folder` may still exist (was locked by user's
   terminal/Explorer window). It is empty and obsolete.
   CORRECTED 2026-12-12: folder was empty/unlocked and has been DELETED (see checklist item 1).
 
@@ -59,7 +59,7 @@ log in manually, then automate mail, friendship summon, daily missions, Secret R
 
 ## Pending checklist (continue here)
 
-1. Delete obsolete empty `C:\Users\timda\projects\New folder` if it still exists and is unlocked
+1. Delete obsolete empty `<clone-dir>\New folder` if it still exists and is unlocked
    (user closes any terminal/Explorer in it first). Verify `LangOtto` is the session workspace.
    DONE 2026-12-11 (resumed session): deleted, was empty/unlocked. Workspace is `LangOtto`.
 2. Post-reboot sanity check: confirm `C:\langrisser\client\Langrisser.exe`,
@@ -68,7 +68,7 @@ log in manually, then automate mail, friendship summon, daily missions, Secret R
    SCAN_NOTES.md post-reboot section: `configdata_configdata_abs.en` is 10,299 B, not 26.8 MB.
 3. User launches `C:\langrisser\Langrisser.lnk`, logs in manually, gets to main screen,
    sets a fixed window resolution, tells agent "at main screen".
-   DONE 2026-12-12: server corrected to Roga Valley / Hans Helmuth Lv70 by agent pilot
+   DONE 2026-12-12: server corrected to the intended server / the main character Lv70 by agent pilot
    (game must be piloted ELEVATED — see SCAN_NOTES pilot section, worker script).
    Fixed client resolution 1280x720 (window 1302x776 physical @150% DPI).
 4. Agent captures PC-window screenshots, maps MaaLangrisser pipelines/tasks to PC screens.
@@ -92,9 +92,9 @@ log in manually, then automate mail, friendship summon, daily missions, Secret R
    currency spent. Standalone template/OCR script (no per-click agent screenshots) is the
    next build step over the next test-bed days; worker UAC once per session (see SCAN_NOTES).
    POLICY UPDATE 2026-12-12 (user): Training School now x1 only (surplus EXP potions),
-   not x2. Missions bread amounts vary by account/day (Hans +70, Maebari +50 on claim #1).
+   not x2. Missions bread amounts vary by account/day (the main account +70, the alt character +50 on claim #1).
    Since also executed: GoF shard sweeps, Floating Realm, Arena x5, Friends, Time Rift
-   x3 round-robin + Map Event equipment sweep + final Missions claim (Hans + Maebari runs).
+   x3 round-robin + Map Event equipment sweep + final Missions claim (the main account + alt-account runs).
 7. Expand task-by-task from MaaLangrisser list; only then consider scheduling/unattended mode.
    FUTURE (advanced, user 2026-12-12): Gate of Fate sweeps to build character stars —
    per-hero max-gate sweeps by user priority. See SCAN_NOTES "Future planning — Gate of Fate".

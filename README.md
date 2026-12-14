@@ -62,7 +62,7 @@ polls a JSON file and performs clicks/drags/wheel input plus screenshots:
 1. Clone this repo anywhere, e.g.:
 
    ```powershell
-   git clone https://github.com/Timbukto/LangOtto.git
+   git clone https://github.com/<owner>/LangOtto.git
    cd LangOtto
    ```
 

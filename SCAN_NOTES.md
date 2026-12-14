@@ -3,8 +3,8 @@
 Last updated: 2026-12-11 (before user reboot)
 
 ## Workspace / install layout
-- Workspace: `C:\Users\timda\projects\LangOtto` (renamed from "New folder"; the old empty
-  `C:\Users\timda\projects\New folder` still exists, locked by a terminal/Explorer window
+- Workspace: `<clone-dir>\LangOtto` (renamed from "New folder"; the old empty
+  `<clone-dir>\New folder` still exists, locked by a terminal/Explorer window
   the user had open there — delete it once that window is closed. PENDING.)
   CORRECTED 2026-12-12: old folder was empty/unlocked and has been DELETED.
 - Game install: `C:\langrisser` (launcher + `client\` game)
@@ -57,7 +57,7 @@ REMOVED (scanned, did not help, deleted at user request):
 - `LangrisserM` (Daikou) — 1.5 GB extracted Spine hero assets only (.png/.atlas/.skel), no code/method.
 
 ## Post-reboot verification (2026-12-11, resumed session)
-- Step 1 DONE: empty `C:\Users\timda\projects\New folder` deleted (was unlocked, 0 entries).
+- Step 1 DONE: empty `<clone-dir>\New folder` deleted (was unlocked, 0 entries).
 - Step 2 DONE: `C:\langrisser\client\Langrisser.exe`, `Launcher\PDLauncher.exe`,
   `Langrisser.lnk`, `reference\MaaLangrisser\README.md` (4536 B, git HEAD 939eb5b) all present.
   No Langrisser/PDLauncher process running.
@@ -69,7 +69,7 @@ REMOVED (scanned, did not help, deleted at user request):
 
 ## Pilot / capture progress (Step 3, in progress)
 - Game at title screen (not in-world): server currently **Ascallia's Peak** (wrong per user).
-  Target: server **Roga Valley**, then character/commander **Hans Helmuth** (user wording).
+  Target: server **the intended server**, then character/commander **the main character** (user wording).
 - Display is 150% DPI-scaled: window rect physical 1302x776 at (309,212), client area
   1280x720. DPI-unaware capture grabs a cropped 868x517 top-left — capture scripts must
   call `SetProcessDpiAwareness(2)` first. Scripts: `scripts\capture_dpi.ps1` (capture),
@@ -87,10 +87,10 @@ REMOVED (scanned, did not help, deleted at user request):
   window rect (client 1280x720).
 - SERVER/CHARACTER FIX DONE (2026-12-12): Title showed wrong server Ascallia's Peak.
   Elevated click Choose Server (rel 0.568,0.760) -> server list. Right Characters panel:
-  Hans Helmuth Lv70 on Roga Valley (Today), Ralph Price Lv2 Cellier Lake (13d). Clicked
-  Hans card portrait (rel 0.909,0.365) -> title server became Roga Valley. Clicked TAP TO
-  START (rel 0.5,0.855) -> loading -> MAIN SCREEN as Hans Helmuth Lv70 (`captures\after_login_wait.png`:
-  gold 189,131,574, crystal 7556, stamina 102/200; mail icon has red dot). Step 3 COMPLETE,
+  the main character Lv70 on the intended server (Today), Ralph Price Lv2 Cellier Lake (13d). Clicked
+  the main account card portrait (rel 0.909,0.365) -> title server became the intended server. Clicked TAP TO
+  START (rel 0.5,0.855) -> loading -> MAIN SCREEN as the main character Lv70 (`captures\after_login_wait.png`:
+  gold <balance>, crystal <balance>, stamina 102/200; mail icon has red dot). Step 3 COMPLETE,
   fixed client res 1280x720. Step 4 next: map Maa tasks (mail first) to PC screens.
   Elevated worker left RUNNING idle at this handoff point — stop or reuse explicitly.
 - UAC MODEL: ~4 UACs on 2026-12-12 were one-time DEV restarts (v1 proof -> drag ->
@@ -169,7 +169,7 @@ clicks used for banners/globes/dialogs; blip sequences for navigation/cancel/bac
    Quick Claim centre window ~(1147,675) rel (0.881,0.870) [crop-pinpointed; x~1205 misses]
    -> ITEM CLAIMED (burgers x3, crystal 50, gold 82000, BREAD/STAMINA +70 direct to
    counter 39->109, keys etc) -> Back dismisses popup (stay in Missions), Back -> World.
-   (Amounts are Hans/that-day specific: Maebari claim #1 bread was +50, gold 40000.)
+   (Amounts are the main account/that-day specific: the alt character claim #1 bread was +50, gold 40000.)
 6. TRAINING SCHOOL: banner -> Cavalry Tier11/Lv65 globe (same rel) -> Sweep -> Confirm
    "[Cavalry Training Lv.65]" cost 10. THEN Sweep Again button on rewards popup
    (rel ~0.604,0.831) = INSTANT repeat sweep, NO confirm dialog (never misclick it).
@@ -182,7 +182,7 @@ clicks used for banners/globes/dialogs; blip sequences for navigation/cancel/bac
    Reward 1->0, Sweeps 2->1 (1 sweep LEFT preserved, do not waste on no-reward repeat).
 8. MISSIONS CLAIM #2: World -> Missions -> Quick Claim (same centre) -> gold 24000 +
    items (Training/Bonding/300-Stamina missions). Back, Back -> World.
-FINAL 2026-12-12: stamina 70/200, gold 189,291,576, crystal 7644, Daily Sweeps 1/7 left.
+FINAL 2026-12-12: stamina 70/200, gold <balance>, crystal <balance>, Daily Sweeps 1/7 left.
 NOT YET DONE (future test-bed days): Training other types (scroll panel sections),
 Stolen Treasure (184 attempts), Timeless/Eternal/Ways (Challenge Events tab),
 Time Rift x3 mission, Arena win mission, Map event, Gate of Fate mission,
@@ -283,10 +283,10 @@ cap out; preserve last Daily Sweep):
     consumed ~42 net stamina (regen during session offsets). Working hypothesis:
     ~5 stamina/gate (45 total - ~3 regen). VERIFY tomorrow with single-gate
     before/after stamina check; selection panel shows no cost label. Gold after GoF
-    UPDATE: Maebari GoF day showed the same ~45-total pattern (161->120 over
+    UPDATE: the alt character GoF day showed the same ~45-total pattern (161->120 over
     GoF+later chunks incl. regen); ~5/gate is strongly supported, single-gate
     isolated test still pending. Panel shows no cost label.
-    189,294,326 (+974+802+974 GoF gold), crystal unchanged 7644.
+    <balance> (+974+802+974 GoF gold), crystal unchanged <balance>.
 - CLICK CALIBRATION LESSON: repeated rightward misses on small targets (globe +20px,
   Quick Claim +58px, Bonds +55px onto Covenant) were agent visual-estimation error from
   full screenshots, NOT a system/DPI offset (worker client coords exact; Maa 1280x720
@@ -303,7 +303,7 @@ cap out; preserve last Daily Sweep):
   puzzle pieces x2 types; stockpile counters +~1.19M each). Dismiss popup outside ->
   Back returns to Gains (Farmland/Mine/Mana/Limestone/Limonite/Lumber all No Reward;
   Expedition still Claimable left untouched) -> click outside Gains -> World main menu.
-  Final header then: gold 189,591,926, crystal 7649, stamina 30/200.
+  Final header then: gold <balance>, crystal <balance>, stamina 30/200.
 - ARENA LOOP DONE 2026-12-12 (user rules: ALWAYS Auto-Battle; attack HARD-
   EST difficulty = LEFTMOST enemy; 5 tickets auto-battle + hit Skip):
   World Arena icon centre window ~(1227,363) rel ~(0.942,0.468) -> ARENA panel
@@ -324,7 +324,7 @@ cap out; preserve last Daily Sweep):
   51392) LOST: points -5, no victory/EXP/chest, ticket consumed — user: "we died
   sometimes that happens in auto battle its fine". Final: points 39465 (from
   39374, net +91), Wins 28/30, Received 0 (track reset after 12-token chest),
-  crystal 7664, medal 2617. Enemy list refreshes ~hourly; tickets may regen
+  crystal <balance>, medal 2617. Enemy list refreshes ~hourly; tickets may regen
   (one batch ticket appeared not to consume — verify before/after counts in bot).
   Batching lesson: whole-ticket blip sequences mostly work but chest-open step
   needs sustained click; do chest as separate sustained action + tap continue.
@@ -337,26 +337,26 @@ cap out; preserve last Daily Sweep):
   check. No points counter/popup shown on Friends screen (points balance seen
   elsewhere TBD). Both actions once/day. Left paused on Friends screen.
 
-- ALT ACCOUNT RUN DONE 2026-12-12: Maebari (Lv70, Riguler, near-max) start-to-
+- ALT ACCOUNT RUN DONE 2026-12-12: the alt character (Lv70, the alt server, near-max) start-to-
   finish warmed-up refined run, all chunks completed + verified (each ~1-2
-  screenshots vs Hans discovery day): login popups dismissed (ITEM CLAIMED seed
+  screenshots vs the main account discovery day): login popups dismissed (ITEM CLAIMED seed
   x20 + Rock-Solid Promise event X), Mail (+20 crystal), Friendship x1 (voucher
   counter 4439->4438, +1star hood), Aniki Jones75+Adon75 (2/2), Goddess
   Carcosa75 (1/1), Missions claim#1 (bread +50 stamina: 130->180, gold40k,
   crystal50, burgers5), Training Cavalry65 x2 via Sweep Again (2/2), Bonding
   ShadowLv70 (1/1), Missions claim#2 (gold44k, bread+20), GoF: Gai 3star
   18->21/50, Kumo 23->26/150, Tidal 92->95/150 (Daily Chances base 9 used,
-  bonus +52 untouched — bonus differs per account: Hans +16, Maebari +52),
+  bonus +52 untouched — bonus differs per account: the main account +16, the alt character +52),
   Floating Realm Quick Claim (74880/74880/gold317600/crystal10? seed10/puzzle2),
   Arena 5/5 WINS (points 35243->35373, +26 x5; enemies Smailik/Elalanon/
   RomBurk/OptimusI/Baulson leftmost each time), Friends Give+Claim (90/100).
-  FINAL: gold 144,562,880 crystal 12,791 stamina 120/200 Daily Sweeps 1/7 left.
-  GoF stamina cost now strongly supported ~5/gate: Hans 70->28 net over 9 gates
-  +Floating/Arena/Friends period, Maebari 161->120 over GoF+later chunks —
+  FINAL: gold <balance> crystal 12,791 stamina 120/200 Daily Sweeps 1/7 left.
+  GoF stamina cost now strongly supported ~5/gate: the main account 70->28 net over 9 gates
+  +Floating/Arena/Friends period, the alt character 161->120 over GoF+later chunks —
   both ≈45 total minus regen. Verify per-gate in a future single-gate test.
   Worker left RUNNING idle at World map after run (stop via worker.stop).
 
-- TIME RIFT + MAP EVENTS DISCOVERED 2026-12-12 (Hans, user-guided):
+- TIME RIFT + MAP EVENTS DISCOVERED 2026-12-12 (the main account, user-guided):
   * TIME RIFT: Missions GO button teleports directly to Time Rift screen.
     Chapter select (hardest/newest = rightmost big card, Millennium WS -
     Fate's End). Click chapter card -> stage map (horizontal PERFECT gear
@@ -371,7 +371,7 @@ cap out; preserve last Daily Sweep):
     direct execution, no confirm) -> Sweep Count popup (+1923 gold, +15 EXP,
     stage drops + dagger extra; stamina -15 each). Cancel popup to next map.
   * MAP EVENTS: spawn after Time Rift 3x; check on WORLD screen upper-right
-    Event button/panel. 5 spawned today (Hans): Temple Wedding (Keys -
+    Event button/panel. 5 spawned today (the main account): Temple Wedding (Keys -
     silver/gold/prismatic key icons in dialogue), Injured Blacksmith
     (reward ~Gold+, slightly higher than gold - OPTIONAL, skip for now),
     Temple Relic (EQUIPMENT - sword/armor/helmet ? icons), Unavoidable
@@ -392,7 +392,7 @@ cap out; preserve last Daily Sweep):
     only ONCE per day (surplus EXP potions) — was x2 via Sweep Again.
     Saves 1 Daily Sweep + 10 stamina; second reward slot unused by choice.
   * MAP EVENT TYPES by main row icon (user + dialogue drop icons verified):
-    Crystal = crystal icon (NONE spawned today 2026-12-12 on Hans), Equipment
+    Crystal = crystal icon (NONE spawned today 2026-12-12 on the main account), Equipment
     = armor icon (Temple Relic, sword/armor/helmet ? drops), Keys = heart/key
     icon (Temple Wedding: silver/gold/prismatic keys), Gold = coin icon
     (Unavoidable Confrontation, Ancient Mountain Tomb). Injured Blacksmith
@@ -400,7 +400,7 @@ cap out; preserve last Daily Sweep):
     higher") — OPTIONAL, skipped today. Policy: always sweep ALL Crystal +
     Equipment spawns; Gold optional (skip if Map Event mission already done).
     Salad Sweep consumes 1 salad item (Owned) + 10 stamina, row disappears.
-  UPDATE 2026-12-13 (Hans): Forest Encounter (shirt icon) = EQUIPMENT confirmed
+  UPDATE 2026-12-13 (the main account): Forest Encounter (shirt icon) = EQUIPMENT confirmed
   by drops (hood/dagger/helmet, Team EXP +10, gold +1282, stamina 27->18,
   salads 41->40). No Crystal spawn that day; Wedding=Keys, Blacksmith~Gold+,
   Unavoidable/Ancient=Gold all skipped (optional tier).
@@ -408,8 +408,8 @@ cap out; preserve last Daily Sweep):
     Complete-All-Daily Completed 1/1 even though Arena/GoF/Laws today were
     not done — its required set apparently excludes those (mechanism TBD;
     do not assume). Quick Claim gave gold 12000 + red book item (Map Event
-    gold 10000+2000 also in same claim). Final Hans header: gold 189,650,551,
-    crystal 7664, stamina 68/200. Laws discovery deferred (stamina/user pace).
+    gold 10000+2000 also in same claim). Final the main account header: gold <balance>,
+    crystal <balance>, stamina 68/200. Laws discovery deferred (stamina/user pace).
 
 ## Two runs per day / server reset (user, 2026-12-13)
 - Server daily reset is 22:00 PST. User usually splits automation into 2 runs/day
@@ -422,7 +422,7 @@ cap out; preserve last Daily Sweep):
   remaining stamina tasks (Training x1, Bonding, GoF, Time Rift x3 -> Map Events,
   Laws via Delegated Battle) + Arena tickets + Friends/Floating, ending with a
   FINAL Missions claim before reset (unclaimed completions expire at reset —
-  Hans Arena/GoF rewards were lost overnight 2026-12-11->12 that way).
+  the main account Arena/GoF rewards were lost overnight 2026-12-11->12 that way).
 - Never auto-use burger/salad stamina refill items (verify Continuous Battle
   Auto-Use toggles OFF before any Delegated Battle Begin).
 - USUAL SPLIT (user habit): Run A = most dailies; Time Rift deferred to the
@@ -464,12 +464,12 @@ cap out; preserve last Daily Sweep):
   Dominate appears where Forfeit Round button is, different from tower
   Domination %). Just sweep and farm.
 
-- HANS RUN 2 DONE 2026-12-13 (autonomous, stamina-tight 68 start): Mail,
+- MAIN-ACCOUNT RUN 2 DONE 2026-12-13 (autonomous, stamina-tight 68 start): Mail,
   Friendship x1 (vouchers 10->9), Aniki Jones+Adon, Missions#1 (bread+40),
   Goddess (red dragon boss today, not Carcosa - boss rotates), Missions#2
   (Goddess bread+30), Training x1 (new policy), Bonding (Shadow of Larcuss
   Lv70 today), Eternal Temple x1, Guild farm, Missions final (Training/
-  Bonding gold24000). Final: gold 194,639,146, crystal 8745, stamina 26/200.
+  Bonding gold24000). Final: gold <balance>, crystal <balance>, stamina 26/200.
 - ETERNAL TEMPLE DONE (discovery+execution): Secret Realm Daily list below
   Timeless Trial. Boss rotates daily (Valkyrie today). Stages Lv60/65/70
   (Lv70 bottom/max as laid out, Cost 20), Challenge Chances 1/1 (single
@@ -498,7 +498,7 @@ cap out; preserve last Daily Sweep):
   scroll further in All/Daily) — remaining discovery: 2 continuous battles.
 
 ## Pending / next steps (in order)
-1. Delete empty locked `C:\Users\timda\projects\New folder` once user's terminal/Explorer in it is closed. DONE (see above).
+1. Delete empty locked `<clone-dir>\New folder` once user's terminal/Explorer in it is closed. DONE (see above).
 2. User launches game from `C:\langrisser\Langrisser.lnk`, logs in manually, reaches main screen.
    DONE (repeatedly, both accounts; manual login + agent character pick via Choose Server).
 3. Capture PC window screenshots at fixed resolution; map MaaLangrisser tasks to PC client screens.
