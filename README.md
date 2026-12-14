@@ -30,10 +30,13 @@ unattended scheduling is deliberately later.
 
 ## Why PowerShell + an elevated worker?
 
-The PC client's `Langrisser.exe` runs **elevated** (its launcher forces it), so a
-normal-integrity shell cannot move the cursor or post input to it (`ACCESS_DENIED`).
-The proven pattern is one elevated worker process (one UAC prompt per session) that
-polls a JSON file and performs clicks/drags/wheel input plus screenshots:
+The PC client's `Langrisser.exe` runs **elevated** by default (its launcher forces
+it), so a normal-integrity shell cannot move the cursor or post input to it
+(`ACCESS_DENIED`). The proven pattern is one elevated worker process (one UAC
+prompt per session) that polls a JSON file and performs clicks/drags/wheel input
+plus screenshots. (Exception: the [optional no-UAC shim](#optional-run-the-launcher-without-admin--uac-elevation)
+below lets the client itself run non-elevated — verified on the desktop, where the
+worker/scripts then work from a normal shell.)
 
 - Coordinates are **window-relative fractions** of the live game window rect, so
   they scale with window size — calibrated for a **1280×720 client area, windowed**
@@ -52,10 +55,50 @@ polls a JSON file and performs clicks/drags/wheel input plus screenshots:
 - Langrisser Mobile PC client installed from the official site
   (<https://langrisser.zlongame.com/main.html>, PC button). The author's install is
   at `C:\langrisser`; adjust to yours. Installer hashes are in `SCAN_NOTES.md`.
-- Game running **windowed at 1280×720 client resolution**, launched elevated
-  (the launcher shortcut already does this)
+- Game running **windowed at 1280×720 client resolution**, launched via the
+  launcher shortcut (elevated by default, unless you apply the optional no-UAC
+  shim below)
 - Manual login — the bot starts only after you are in-game. Login/captcha/2FA are
   always yours.
+
+## Optional: run the launcher without admin / UAC elevation
+
+By default the shortcut launches `Launcher\PDLauncher.exe`, whose manifest is
+`requireAdministrator` — so UAC prompts and `Langrisser.exe` runs elevated, which
+means normal-integrity tools (including these scripts) can't fully control it.
+You can suppress that elevation with a per-user compatibility shim. **No game
+files are modified** (signatures stay intact, and the launcher still self-updates
+and patches the game as normal — the shim is path-based, so it survives updates).
+
+1. Close Langrisser completely first.
+2. Either double-click [`scripts\disable-uac-elevation.reg`](scripts/disable-uac-elevation.reg)
+   and approve the registry prompt, **or** run this in PowerShell:
+
+   ```powershell
+   $k = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers'
+   New-Item -Path $k -Force | Out-Null
+   New-ItemProperty -Path $k -Name 'C:\langrisser\Launcher\PDLauncher.exe' -Value '~ RUNASINVOKER' -Force
+   New-ItemProperty -Path $k -Name 'C:\langrisser\Launcher\PDLaunch.bin' -Value '~ RUNASINVOKER' -Force
+   ```
+
+   Both entries are needed: `PDLaunch.bin` is an identical copy of the launcher
+   used for self-updates. If your game is installed somewhere other than
+   `C:\langrisser`, adjust the paths.
+
+3. Launch via the shortcut as usual — no UAC prompt expected. (Optional check:
+   Task Manager → Details tab → enable the **Elevated** column → `Langrisser.exe`
+   should show **No**.)
+
+Notes:
+
+- This is **per Windows user account** — repeat it for each account that launches
+  the game.
+- The `.reg` files are in standard UTF-16LE registry format, so they look binary
+  in a text view/download them as-is. If you copy text manually, use the
+  PowerShell version above instead.
+- Revert anytime with [`scripts\restore-uac-elevation.reg`](scripts/restore-uac-elevation.reg),
+  or delete the two values from
+  `HKCU\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers`.
 
 ## Quick start
 
@@ -128,6 +171,7 @@ polls a JSON file and performs clicks/drags/wheel input plus screenshots:
 | `scripts\maximize_capture.ps1` | Maximizes the game window, then screenshots it. |
 | `scripts\pilot.ps1` / `pilot2.ps1` / `pilot_post.ps1` | Earlier one-shot click prototypes (SendInput / `mouse_event` / PostMessage variants) kept as reference — mostly superseded by the worker. |
 | `scripts\diag_input.ps1` / `diag_abs.ps1` | Diagnostics: elevation levels of you vs. the game, cursor/input reachability. Useful if clicks "do nothing". |
+| `scripts\disable-uac-elevation.reg` / `restore-uac-elevation.reg` | Double-click registry shim to run the launcher without UAC/admin elevation (or revert it). See the section above; UTF-16LE format is required by `regedit`. |
 
 All paths are `$PSScriptRoot`-relative (`captures\` lives next to the repo root and
 is gitignored, along with `reference\` and `downloads\`).
