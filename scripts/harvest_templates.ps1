@@ -1,10 +1,13 @@
 # harvest_templates.ps1 — one-time: crop reference templates (canonical 1280x720 client coords)
 # from existing full-window captures. Prints measured centre colours for probe templates.
+# Offsets are the client-origin inside a full-window capture for the SOURCE machine:
+# laptop 1302x776 @150% DPI = (11,45); desktop 1316x823 = (18,85). Pass -OffX/-OffY to match the source.
+param([int]$OffX = 11, [int]$OffY = 45)
 . "$PSScriptRoot\lib_template.ps1"
 $repoRoot = Split-Path $PSScriptRoot -Parent
 $capDir = Join-Path $repoRoot "captures"
 $tplRoot = Join-Path $repoRoot "assets\templates"
-$OFFX = 11; $OFFY = 45  # client origin inside 1302x776 window captures @150% DPI
+$OFFX = $OffX; $OFFY = $OffY
 
 $defs = @(
   @{ Name = "mail/eagle.png";            Src = "hans2_mail_list.png";         Cx = 639;  Cy = 345; W = 220; H = 170; Probe = $false },
@@ -14,7 +17,11 @@ $defs = @(
   @{ Name = "secret/blessing_owl.png";  Src = "hans2_jones_globe.png";       Cx = 394;  Cy = 295; W = 80;  H = 80;  Probe = $false },
   @{ Name = "secret/sweep_button.png";  Src = "hans2_jones_globe.png";       Cx = 789;  Cy = 630; W = 130; H = 55;  Probe = $true },
   @{ Name = "secret/confirm_button.png";Src = "hans2_eternal_confirm.png";   Cx = 759;  Cy = 460; W = 150; H = 65;  Probe = $true },
-  @{ Name = "secret/blessing_title.png";Src = "hans2_jones_globe.png";        Cx = 639;  Cy = 290; W = 340; H = 70;  Probe = $false }
+  @{ Name = "secret/blessing_title.png";Src = "hans2_jones_globe.png";        Cx = 639;  Cy = 290; W = 340; H = 70;  Probe = $false },
+  # Missions screen (daily progress check; desktop capture, canonical = window px - (18,85)).
+  # daily_tab crop excludes the red claim-count badge at its left edge (count varies).
+  @{ Name = "missions/daily_tab.png";   Src = "dailycheck5_missions.png";     Cx = 1200; Cy = 200; W = 120; H = 56;  Probe = $true },
+  @{ Name = "missions/quickclaim.png";  Src = "dailycheck5_missions.png";     Cx = 1157; Cy = 620; W = 140; H = 70;  Probe = $true }
 )
 
 $canonCache = @{}

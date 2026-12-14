@@ -21,6 +21,25 @@
         {"action": "check", "focus": false, "template": "secret/confirm_button.png", "roi": [650, 380, 300, 180], "minScore": 0.85},
         {"action": "click", "relx": 0.607, "rely": 0.638, "wait": 4000}
       ]
+    },
+    "daily_progress_missions": {
+      "_doc": "READ-ONLY daily progress check (no DB). Caller must be at the World map. Opens Missions (Daily), verifies landed via daily_tab+quickclaim templates, drags list to top. Caller then captures top/mid/bottom pages (scripts\\daily_progress.ps1 automates 3 pages + back-out) and reads rows. NEVER click Claim/QuickClaim/GO in this chunk - drags stay on the left text area (x=0.30) away from buttons. Desktop-calibrated coords (1316x823 window): Missions bottom-bar icon (0.463,0.923).",
+      "steps": [
+        {"action": "click", "relx": 0.463, "rely": 0.923, "wait": 3000},
+        {"action": "check", "focus": false, "template": "missions/daily_tab.png", "roi": [1140, 170, 140, 80], "minScore": 0.85},
+        {"action": "check", "focus": false, "template": "missions/quickclaim.png", "roi": [1070, 580, 210, 120], "minScore": 0.85},
+        {"action": "drag", "relx": 0.30, "rely": 0.32, "relx2": 0.30, "rely2": 0.68, "wait": 1500},
+        {"action": "drag", "relx": 0.30, "rely": 0.32, "relx2": 0.30, "rely2": 0.68, "wait": 1500}
+      ]
+    },
+    "missions_quick_claim": {
+      "_doc": "Claim all completed Daily missions from the Missions screen (use when already looking at that screen, or after daily_progress_missions). Verifies Quick Claim button, clicks it (desktop centre (0.893,0.875)), verifies ITEM CLAIMED popup, dismisses popup with the Back arrow (0.072,0.164; first Back dismisses and stays in Missions, second Back exits to World - verified live 2026-12-14). Caller captures/verifies Got! seals afterwards. Timing note: mid-routine, claim #1 is deliberately after Aniki/Goddess for the stamina gift - do not fire this chunk blindly at routine start.",
+      "steps": [
+        {"action": "check", "focus": false, "template": "missions/quickclaim.png", "roi": [1070, 580, 210, 120], "minScore": 0.85},
+        {"action": "click", "relx": 0.893, "rely": 0.875, "wait": 3500},
+        {"action": "check", "focus": false, "template": "mail/item_claimed.png", "roi": [350, 150, 600, 250], "minScore": 0.85},
+        {"action": "click", "relx": 0.072, "rely": 0.164, "wait": 2000}
+      ]
     }
   }
 }

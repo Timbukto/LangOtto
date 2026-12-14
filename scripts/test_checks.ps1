@@ -6,14 +6,15 @@ $capDir = Join-Path $repoRoot "captures"
 $tplRoot = Join-Path $repoRoot "assets\templates"
 $cache = @{}
 
-function Get-Canon($name) {
-  if ($cache.ContainsKey($name)) { return $cache[$name] }
+function Get-Canon($name, $offX = 11, $offY = 45) {
+  $key = "$name@$offX,$offY"
+  if ($cache.ContainsKey($key)) { return $cache[$key] }
   $p = Join-Path $capDir $name
   if (-not (Test-Path $p)) { return $null }
   $bmp = [System.Drawing.Bitmap]::FromFile($p)
-  $canon = ConvertTo-Canonical $bmp 11 45 1280 720
+  $canon = ConvertTo-Canonical $bmp $offX $offY 1280 720
   $bmp.Dispose()
-  $cache[$name] = $canon
+  $cache[$key] = $canon
   return $canon
 }
 
@@ -34,12 +35,21 @@ $cases = @(
   @{ Name="quickclaim_pixel@mail";  Kind="probe"; Img="hans2_mail_list.png";      X=1194; Y=620; R=76;  G=144; B=205; Tol=60; Expect="pass" },
   @{ Name="quickclaim_pixel@home";  Kind="probe"; Img="hans2_home_clean.png";     X=1194; Y=620; R=76;  G=144; B=205; Tol=60; Expect="fail" },
   @{ Name="summonx1_pixel@friend";  Kind="probe"; Img="hans2_friendship_screen.png"; X=379; Y=610; R=55; G=97;  B=149; Tol=60; Expect="pass" },
-  @{ Name="summonx1_pixel@mail";    Kind="probe"; Img="hans2_mail_list.png";      X=379; Y=610; R=55; G=97;  B=149; Tol=60; Expect="fail" }
+  @{ Name="summonx1_pixel@mail";    Kind="probe"; Img="hans2_mail_list.png";      X=379; Y=610; R=55; G=97;  B=149; Tol=60; Expect="fail" },
+  # Missions daily-progress templates (desktop captures 1316x823, client offset 18,85)
+  @{ Name="dailytab@missions_top";    Kind="tpl";   Tpl="missions/daily_tab.png";   Img="dailycheck5_missions.png"; Roi=@(1140,170,140,80);  Min=0.85; Expect="pass"; OffX=18; OffY=85 },
+  @{ Name="dailytab@world(neg)";      Kind="tpl";   Tpl="missions/daily_tab.png";   Img="dailycheck9_world.png";    Roi=@(1140,170,140,80);  Min=0.85; Expect="fail"; OffX=18; OffY=85 },
+  @{ Name="quickclaim@missions_bot";  Kind="tpl";   Tpl="missions/quickclaim.png";  Img="dailycheck8_bottom.png";   Roi=@(1070,580,210,120); Min=0.85; Expect="pass"; OffX=18; OffY=85 },
+  @{ Name="quickclaim@gains(neg)";    Kind="tpl";   Tpl="missions/quickclaim.png";  Img="gains1_popup.png";         Roi=@(1070,580,210,120); Min=0.85; Expect="fail"; OffX=18; OffY=85 },
+  @{ Name="quickclaim_pixel@missions";Kind="probe"; Img="dailycheck5_missions.png"; X=1157; Y=620; R=40; G=191; B=228; Tol=60; Expect="pass"; OffX=18; OffY=85 },
+  @{ Name="quickclaim_pixel@world";   Kind="probe"; Img="dailycheck9_world.png";    X=1157; Y=620; R=40; G=191; B=228; Tol=60; Expect="fail"; OffX=18; OffY=85 }
 )
 
 $pass = 0; $fail = 0; $skip = 0
 foreach ($c in $cases) {
-  $canon = Get-Canon $c.Img
+  $ox = 11; $oy = 45
+  if ($c.OffX) { $ox = $c.OffX }; if ($c.OffY) { $oy = $c.OffY }
+  $canon = Get-Canon $c.Img $ox $oy
   if ($null -eq $canon) { Write-Output "SKIP $($c.Name) (missing $($c.Img))"; $skip++; continue }
   if ($c.Kind -eq "tpl") {
     $tplPath = Join-Path $tplRoot $c.Tpl
