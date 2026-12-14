@@ -497,6 +497,49 @@ cap out; preserve last Daily Sweep):
   LAWS still NOT located in Delegated list (below Shadow/Training rows,
   scroll further in All/Daily) — remaining discovery: 2 continuous battles.
 
+## Token-light verification layer Phase 1 (2026-12-14, fc413f6)
+Goal: routine runs without the agent reading a screenshot per step. All frames
+are captured and checked locally by the elevated worker; the agent reads only
+exception screenshots + text logs.
+- CANONICAL FRAME: worker captures the live client rect (GetClientRect +
+  ClientToScreen offset at runtime) and resizes to 1280x720. Templates/probes
+  live in canonical client coords, so DPI/title-bar/window position changes
+  do not matter; only the game's 1280x720 client layout must match.
+- LIB (scripts/lib_template.ps1): C# SAD template matcher (Marshal.Copy, no
+  unsafe blocks; needs -ReferencedAssemblies System.Drawing), ConvertTo-
+  Canonical, Test-Template (ROI search step2 + refine), Test-PixelProbe
+  (3x3 centre avg vs expected RGB/tolerance), Get-CenterColor (harvest aid).
+- TEMPLATES (assets/templates/, cropped by scripts/harvest_templates.ps1 from
+  existing captures, no new game time): mail/eagle, mail/quickclaim,
+  mail/item_claimed, summon/summonx1, secret/blessing_owl,
+  secret/blessing_title, secret/sweep_button, secret/confirm_button.
+  Measured probe centres: quickclaim (1194,620) rgb(76,144,205);
+  summonx1 (379,610) rgb(55,97,149); confirm (759,460) rgb(50,126,168).
+  Sweep-button centre measured grey (133,141,150) = text pixels, so use its
+  TEMPLATE, not a centre pixel probe.
+- WORKER check steps (pilot_worker_elev.ps1, dot-sources lib): sequence step
+  {"action":"check", focus:false, template:..., roi:[x,y,w,h], minScore:n,
+  probes:[{x,y,r,g,b,tol}]} and single-action equivalent. Any failure saves
+  captures/exceptions/cmd<id>-step<n>.png, logs scores, aborts the sequence
+  with status=error. Captures that pass never leave the machine.
+- OFFLINE SCORER (scripts/test_checks.ps1): 17/17 pass on stored captures.
+  Key lesson: blessing_owl ALONE cannot discriminate (Goddess positive 0.811
+  vs mail-list negative 0.813) — layer it (owl>=0.75 AND blessing_title>=0.85
+  AND sweep_button>=0.80); title cross-day Goddess score 0.888, sweep button
+  cross-day 0.999, negatives <=0.834 per-template.
+- CHUNKS (assets/checks.json): "mail" (eagle+quickclaim-probe -> QuickClaim
+  click -> item_claimed template -> X x2) and "secret_sweep_confirm"
+  (title+sweepbtn+owl checks -> Sweep click -> confirm_button template ->
+  Confirm click). Click coords remain window-relative as before.
+- WORKER RESTART REQUIRED to pick up check action (running process keeps old
+  code; file edits do not affect it). One UAC per restart.
+- PHASE 2 (designed, not built): stamina-state estimator in worker
+  (spend/gain deltas per action from checks.json costs, server-reset aware
+  at 22:00 PST, pre-spend threshold check step aborting to exception
+  screenshot instead of spending into a refill prompt). Desktop first live
+  run: verify template scores at desktop DPI; re-harvest only if score
+  degradation is seen (canonical resize should prevent it).
+
 ## Pending / next steps (in order)
 1. Delete empty locked `<clone-dir>\New folder` once user's terminal/Explorer in it is closed. DONE (see above).
 2. User launches game from `C:\langrisser\Langrisser.lnk`, logs in manually, reaches main screen.
