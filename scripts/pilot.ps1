@@ -1,3 +1,5 @@
+# One-shot click prototype (superseded by pilot_worker_elev.ps1). Works from a
+# normal shell against a de-escalated (Step 0) game; see check_elevation.ps1.
 param(
   [Parameter(Mandatory=$true)][double]$RelX,
   [Parameter(Mandatory=$true)][double]$RelY,

@@ -1,4 +1,8 @@
-# Elevated pilot worker: polls captures\pilot_cmd.json, executes click/capture via PostMessage, writes worker_done.json.
+# Pilot worker: polls captures\pilot_cmd.json, executes click/capture/check via PostMessage, writes worker_done.json.
+# Preferred mode (Step 0): game de-escalated to Elevation=0 (scripts\setup_no_uac.ps1) and this
+# worker launched at NORMAL integrity - no UAC needed. Fallback if the game still runs elevated:
+# start this worker elevated (RunAs), otherwise input/foreground calls are denied.
+# The "_elev" filename is kept for compatibility with existing sequences/runbooks.
 # Stop by creating captures\worker.stop
 $base = Join-Path $PSScriptRoot "..\captures"
 if (-not (Test-Path $base)) { New-Item -ItemType Directory -Path $base -Force | Out-Null }
@@ -59,6 +63,21 @@ public class W32g {
 "@
 $HWND_TOPMOST = [IntPtr](-1); $HWND_NOTTOPMOST = [IntPtr](-2)
 Log "WORKER START elev=$([W32g]::ElevationOf([uint32]$PID)) pid=$PID"
+function Report-ElevationState {
+  $workerElev = [W32g]::ElevationOf([uint32]$PID)
+  $gp = Get-Process -Name Langrisser -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+  if (-not $gp) { Log "ELEVATION CHECK worker=$workerElev game=none (de-escalate the game via Step 0: scripts\setup_no_uac.ps1)"; return }
+  $gameElev = [W32g]::ElevationOf([uint32]$gp.Id)
+  Log "ELEVATION CHECK worker=$workerElev game=$gameElev pid=$($gp.Id)"
+  if ($gameElev -eq 1 -and $workerElev -eq 0) {
+    Log "WARNING elevation mismatch: game elevated, worker normal - clicks/foreground will fail. Fix: apply Step 0 (scripts\setup_no_uac.ps1, close+relaunch game) or restart this worker elevated (fallback)."
+  } elseif ($gameElev -eq 0) {
+    Log "ELEVATION CHECK OK: game de-escalated, normal-integrity operation (no UAC)"
+  } else {
+    Log "ELEVATION CHECK OK: both elevated (fallback mode)"
+  }
+}
+Report-ElevationState
 
 function Focus-Game {
   $p = Get-Process -Name Langrisser -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
@@ -243,6 +262,7 @@ while ($true) {
       if ($null -ne $cid -and $cid -ne $lastId) {
         $lastId = $cid
         Log "CMD id=$cid action=$($cmd.action) relx=$($cmd.relx) rely=$($cmd.rely) out=$($cmd.out)"
+        Report-ElevationState
         $status = "ok"; $errMsg = ""
         try {
           $noFocus = ($cmd.focus -eq $false)

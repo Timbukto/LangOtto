@@ -85,6 +85,10 @@ REMOVED (scanned, did not help, deleted at user request):
   rely,out,wait}), PostMessage click + screenshot, writes `captures\worker_done.json`.
   Stop worker by creating `captures\worker.stop`. Coordinates are relative to 1302x776
   window rect (client 1280x720).
+  UPDATE 2026-12-14 (DESKTOP DE-ESCALATION, now Step 0): the elevation mismatch above
+  is removable — see "Desktop de-escalation (2026-12-14)" below. Preferred mode: shim
+  applied, game Elevation=0, worker/scripts at normal integrity (0 UAC). The elevated
+  pilot/worker above remains the fallback for un-shimmed installs.
 - SERVER/CHARACTER FIX DONE (2026-12-12): Title showed wrong server Ascallia's Peak.
   Elevated click Choose Server (rel 0.568,0.760) -> server list. Right Characters panel:
   the main character Lv70 on the intended server (Today), Ralph Price Lv2 Cellier Lake (13d). Clicked
@@ -98,8 +102,9 @@ REMOVED (scanned, did not help, deleted at user request):
   `captures\pilot_cmd.json`: click/drag/capture/sequence, focusblip, printwindow capture),
   so steady-state = 1 UAC per reboot/session to start the worker, 0 per click/task.
   Options to reach 0: (a) leave worker running, (b) one-time Scheduled Task (highest
-  privileges, at-logon) approved once by user, (c) test someday whether game can run
-  non-elevated (launcher currently forces elev=1). Worker changes = restart = 1 UAC each,
+  privileges, at-logon) approved once by user, (c) DONE 2026-12-14: game DOES run
+  non-elevated via the RUNASINVOKER shim (Step 0, see below) — now the default, so
+  (a)/(b) are obsolete. Worker changes = restart (0 UAC in de-escalated mode),
   so keep worker generic and put task logic in JSON/Python sequences, not worker edits.
 - BACKGROUND MODE: PrintWindow capture works unfocused/occluded (verified id11).
   Pure background PostMessage click does NOT work (id12: fg stayed OpenCode, Summon did
@@ -497,9 +502,61 @@ cap out; preserve last Daily Sweep):
   LAWS still NOT located in Delegated list (below Shadow/Training rows,
   scroll further in All/Daily) — remaining discovery: 2 continuous battles.
 
+## Desktop de-escalation — Step 0 (2026-12-14, verified)
+- Manifests: `Launcher\PDLauncher.exe` = `requireAdministrator`; `client\Langrisser.exe`
+  = `asInvoker` (inherits the launcher's elevated token). `Launcher\PDLaunch.bin` is an
+  identical copy of the launcher (self-update swap), same manifest.
+- Shim (no game files modified; signatures intact): per-user
+  `HKCU\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers` values
+  `~ RUNASINVOKER` for BOTH `C:\langrisser\Launcher\PDLauncher.exe` and
+  `...\PDLaunch.bin`. Tools: `scripts\setup_no_uac.ps1` (preferred; `-Undo` reverts),
+  `scripts\disable-uac-elevation.reg` / `restore-uac-elevation.reg` (UTF-16LE — required
+  by regedit), manual PowerShell in README. Per Windows user; close the game first
+  (takes effect next launch); path-based so launcher self-updates don't undo it.
+  Editing the binaries instead was rejected: breaks Authenticode and the launcher's
+  self-update would overwrite the edit anyway.
+- Why it can work at medium integrity: launcher self/patch checks download into
+  `Launcher\temp_*` and the install dir grants Authenticated Users Modify (medium
+  write verified); launcher spawns the game with an empty command line (Launch.log),
+  so no elevated-only handoff is visible.
+- Live verification (desktop): after shim, shortcut launch produced NO UAC
+  (`consent.exe` absent) and `Langrisser.exe` Elevation=0 within ~4s, Responding;
+  game log progressed entry UI -> LoginUITask client-version check (local newest).
+  From a normal shell: `SetForegroundWindow=True` (was False vs elevated game),
+  `capture_dpi` saved the 1316x823 physical window, normal-shell `pilot2` click
+  (announcement X, crop-pinpointed rel 0.891,0.192) dismissed the announcement
+  (SendInput 1/1), and the pilot worker at normal integrity captured the rendered
+  login screen via PrintWindow (status ok) and stopped cleanly via `worker.stop`.
+- First-attempt anomaly (unresolved): the first shimmed relaunch (exe path only,
+  before the resolution reset below) exited seconds in — game log truncated at
+  entry-UI loading, no error lines, no Application crash event. Second attempt
+  (`.bin` also shimmed + resolution reset) is stable. Root cause not proven (window
+  may simply have been closed/lost); shim BOTH paths regardless — it is harmless.
+- Resolution reset: an accidental resize had persisted in Unity Screenmanager prefs
+  (`HKCU\Software\BlackJack\Langrisser`: Resolution/Window Width 2047, Height 818;
+  defaults 1280x720, fullscreen mode 3 = windowed). With the game closed, reset all
+  four values to 1280/720 (position values left as-is). Desktop window is then
+  1316x823 physical incl. title bar for a 1280x720 client — title-bar proportion
+  differs from the laptop's 1302x776 @150%, so re-pinpoint small icons by crop on
+  first desktop clicks (existing calibration rule).
+- PROCESS GOING FORWARD (all machines, Step 0 first): 1) close game, run
+  `setup_no_uac.ps1` once per Windows user; 2) launch via shortcut (no UAC),
+  manual login to main screen at 1280x720 windowed; 3) run
+  `scripts\check_elevation.ps1` from the driving shell — expect
+  `VERDICT OK (de-escalated)` (exit 0); 4) run worker/scripts at normal integrity
+  (no RunAs). Mismatch = fix the state (re-apply shim / relaunch / fix path), don't
+  silently elevate. Automation updated accordingly: worker header comment +
+  `Report-ElevationState` at startup and per command (WARNING on mismatch),
+  new `setup_no_uac.ps1` / `check_elevation.ps1`, guidance headers on the one-shot
+  capture/pilot scripts, `assets\checks.json` doc. `_elev` filenames retained for
+  compatibility with existing sequences/runbooks; semantics now "works at either
+  integrity level, prefer de-escalated".
+
 ## Pending / next steps (in order)
 1. Delete empty locked `<clone-dir>\New folder` once user's terminal/Explorer in it is closed. DONE (see above).
-2. User launches game from `C:\langrisser\Langrisser.lnk`, logs in manually, reaches main screen.
+2. STEP 0: apply de-escalation shim (`scripts\setup_no_uac.ps1`), user launches game from
+   `C:\langrisser\Langrisser.lnk` (no UAC under shim), logs in manually, reaches main screen;
+   agent verifies with `scripts\check_elevation.ps1` before driving.
    DONE (repeatedly, both accounts; manual login + agent character pick via Choose Server).
 3. Capture PC window screenshots at fixed resolution; map MaaLangrisser tasks to PC client screens.
    DONE for all routine screens (see Daily Routine V1 + Time Rift/Map Events sections).
@@ -511,6 +568,9 @@ cap out; preserve last Daily Sweep):
    User choices: supervised MVP first, manual login OK, any method that works (ban risk accepted).
    SUPERVISED PILOT MVP EXECUTED via elevated PowerShell worker sequences (see Routine V1);
    standalone template/OCR script is the next build step (user choices unchanged).
+   UPDATE 2026-12-14: worker now runs de-escalated at normal integrity (Step 0, above;
+   elevated = fallback), and template/check Phase 1 landed inside the worker
+   (`assets\checks.json`, `scripts\lib_template.ps1`).
 6. Expand daily checklist from MaaLangrisser pipeline list, one task at a time.
    IN PROGRESS: Laws via Deploy/Delegated Battle is the remaining discovery
    (round-robin law maps, 2 continuous battles via hourglass Deploy menu per user).

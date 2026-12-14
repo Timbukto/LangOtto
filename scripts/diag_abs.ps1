@@ -1,3 +1,5 @@
+# Diagnostic only: moves the real cursor via absolute SendInput. For elevation
+# state itself, prefer scripts\check_elevation.ps1 (no cursor movement).
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
