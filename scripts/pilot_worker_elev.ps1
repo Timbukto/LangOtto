@@ -20,12 +20,15 @@ public class DPI8 {
 "@
 [void][DPI8]::SetProcessDpiAwareness(2)
 Add-Type -AssemblyName System.Drawing
+. "$PSScriptRoot\lib_template.ps1"
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
 public class W32g {
   [DllImport("user32.dll", SetLastError=true)] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll", SetLastError=true)] public static extern bool ScreenToClient(IntPtr h, ref POINT p);
+  [DllImport("user32.dll", SetLastError=true)] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
+  [DllImport("user32.dll", SetLastError=true)] public static extern bool GetClientRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);
   [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr h);
@@ -93,6 +96,58 @@ function Capture-Game($hwnd, $OutPath, $Method = "screen", $RestoreTopmost = $tr
     try { [void][W32g]::SetWindowPos($hwnd, $HWND_NOTTOPMOST, 0,0,0,0, [W32g]::SWP_NOMOVE -bor [W32g]::SWP_NOSIZE) } catch {}
   }
   Log "CAPTURED($used) $OutPath rect=$($rect.Left),$($rect.Top) ${w}x${h}"
+}
+function Get-CanonicalFrameLive($hwnd) {
+  $rect = New-Object W32g+RECT; [void][W32g]::GetWindowRect($hwnd, [ref]$rect)
+  $crect = New-Object W32g+RECT; [void][W32g]::GetClientRect($hwnd, [ref]$crect)
+  $pt = New-Object W32g+POINT; $pt.X = 0; $pt.Y = 0; [void][W32g]::ClientToScreen($hwnd, [ref]$pt)
+  $offX = $pt.X - $rect.Left; $offY = $pt.Y - $rect.Top
+  $w = $rect.Right - $rect.Left; $h = $rect.Bottom - $rect.Top
+  $bmp = New-Object System.Drawing.Bitmap $w, $h
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $hdc = $g.GetHdc(); $okpw = [W32g]::PrintWindow($hwnd, $hdc, 2); $g.ReleaseHdc($hdc); $g.Dispose()
+  if (-not $okpw) {
+    $g2 = [System.Drawing.Graphics]::FromImage($bmp)
+    $g2.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bmp.Size); $g2.Dispose()
+  }
+  $canon = ConvertTo-Canonical $bmp $offX $offY $crect.Right $crect.Bottom
+  $bmp.Dispose()
+  return $canon
+}
+function Invoke-CheckStep($hwnd, $step, $cid, $si) {
+  $canon = Get-CanonicalFrameLive $hwnd
+  try {
+    $details = @()
+    if ($step.template) {
+      $repoRoot = Split-Path $PSScriptRoot -Parent
+      $tplPath = Join-Path $repoRoot ("assets\templates\" + $step.template)
+      $roi = $step.roi; if (-not $roi) { $roi = @(0,0,1280,720) }
+      $r = Test-Template $canon $tplPath ([int]$roi[0]) ([int]$roi[1]) ([int]$roi[2]) ([int]$roi[3])
+      $min = 0.80; if ($null -ne $step.minScore) { $min = [double]$step.minScore }
+      $details += ("tpl {0} score={1:N3} at=({2},{3}) min={4}" -f $step.template, $r.Score, $r.X, $r.Y, $min)
+      if ($r.Score -lt $min) { throw "CHECK_FAILED cmd=$cid step=$si template $($step.template) score=$($r.Score) min=$min" }
+    }
+    if ($step.probes) {
+      foreach ($pr in $step.probes) {
+        $tol = 40; if ($null -ne $pr.tol) { $tol = [int]$pr.tol }
+        $r = Test-PixelProbe $canon ([int]$pr.x) ([int]$pr.y) ([int]$pr.r) ([int]$pr.g) ([int]$pr.b) $tol
+        $details += ("probe ({0},{1}) avg=({2},{3},{4}) dist={5:N1} tol={6}" -f $pr.x, $pr.y, $r.AvgR, $r.AvgG, $r.AvgB, $r.Distance, $tol)
+        if (-not $r.Pass) { throw "CHECK_FAILED cmd=$cid step=$si probe ($($pr.x),$($pr.y)) dist=$($r.Distance) tol=$tol" }
+      }
+    }
+    Log "CHECK PASS cmd=$cid step=$si $($details -join '; ')"
+  } catch {
+    try {
+      $excDir = Join-Path $base "exceptions"
+      if (-not (Test-Path $excDir)) { New-Item -ItemType Directory -Path $excDir -Force | Out-Null }
+      $excPath = Join-Path $excDir ("cmd{0}-step{1}.png" -f $cid, $si)
+      Capture-Game $hwnd $excPath "printwindow" $false
+      Log "CHECK EXCEPTION CAPTURED $excPath"
+    } catch {}
+    throw
+  } finally {
+    $canon.Dispose()
+  }
 }
 function Focus-GameBlip($hwnd) {
   [void][W32g]::ShowWindow($hwnd, 9)
@@ -216,6 +271,9 @@ while ($true) {
                 Click-Rel $hwnd ([double]$step.relx) ([double]$step.rely) $innerWait $stepNoFocus
               } elseif ($step.action -eq "drag") {
                 Drag-Rel $hwnd ([double]$step.relx) ([double]$step.rely) ([double]$step.relx2) ([double]$step.rely2) $innerWait $stepNoFocus
+              } elseif ($step.action -eq "check") {
+                Invoke-CheckStep $hwnd $step $cid $si
+                if (-not $didBlip) { Start-Sleep -Milliseconds $innerWait }
               } else {
                 Log "STEP $si unknown action $($step.action)"
                 Start-Sleep -Milliseconds $innerWait
@@ -240,6 +298,10 @@ while ($true) {
               $wait = 2000; if ($cmd.wait) { $wait = [int]$cmd.wait }
               $notches = -5; if ($null -ne $cmd.notches) { $notches = [int]$cmd.notches }
               Wheel-Rel $hwnd ([double]$cmd.relx) ([double]$cmd.rely) $notches $wait
+            } elseif ($cmd.action -eq "check") {
+              $wait = 500; if ($cmd.wait) { $wait = [int]$cmd.wait }
+              Invoke-CheckStep $hwnd $cmd $cid 0
+              Start-Sleep -Milliseconds $wait
             }
             $outP = $cmd.out
             if ($outP) { Capture-Game $hwnd $outP $method (-not $noFocus) }

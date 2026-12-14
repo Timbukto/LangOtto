@@ -1,0 +1,26 @@
+{
+  "_doc": "Token-light verified chunks. Check steps run inside the elevated worker: canonical 1280x720 client frame, template SAD score + pixel probes. Any check failure aborts the sequence, saves captures/exceptions/cmd<id>-step<n>.png, and writes status=error (agent reads only the exception). Click/drag coords stay window-relative (0-1 of window rect); check ROIs/probes are canonical client coords (0-1280, 0-720). Set focus=false on check steps (PrintWindow works unfocused).",
+  "chunks": {
+    "mail": {
+      "steps": [
+        {"action": "check", "focus": false, "template": "mail/eagle.png", "roi": [450, 180, 400, 340], "minScore": 0.85},
+        {"action": "check", "focus": false, "probes": [{"x": 1194, "y": 620, "r": 76, "g": 144, "b": 205, "tol": 60}]},
+        {"action": "click", "relx": 0.941, "rely": 0.851, "wait": 3500},
+        {"action": "check", "focus": false, "template": "mail/item_claimed.png", "roi": [350, 150, 600, 250], "minScore": 0.85},
+        {"action": "click", "relx": 0.929, "rely": 0.193, "wait": 2500},
+        {"action": "click", "relx": 0.929, "rely": 0.193, "wait": 3000}
+      ]
+    },
+    "secret_sweep_confirm": {
+      "_doc": "Run after a Blessing popup is already open (globe click done by a prior verified step). Layered checks: owl alone is weak (0.811 positive vs 0.813 negative) — require title AND sweep-button templates together.",
+      "steps": [
+        {"action": "check", "focus": false, "template": "secret/blessing_title.png", "roi": [400, 180, 600, 300], "minScore": 0.85},
+        {"action": "check", "focus": false, "template": "secret/sweep_button.png", "roi": [650, 550, 300, 180], "minScore": 0.80},
+        {"action": "check", "focus": false, "template": "secret/blessing_owl.png", "roi": [300, 200, 250, 250], "minScore": 0.75},
+        {"action": "click", "relx": 0.614, "rely": 0.864, "wait": 2500},
+        {"action": "check", "focus": false, "template": "secret/confirm_button.png", "roi": [650, 380, 300, 180], "minScore": 0.85},
+        {"action": "click", "relx": 0.607, "rely": 0.638, "wait": 4000}
+      ]
+    }
+  }
+}
