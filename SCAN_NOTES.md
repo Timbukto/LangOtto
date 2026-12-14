@@ -400,6 +400,10 @@ cap out; preserve last Daily Sweep):
     higher") — OPTIONAL, skipped today. Policy: always sweep ALL Crystal +
     Equipment spawns; Gold optional (skip if Map Event mission already done).
     Salad Sweep consumes 1 salad item (Owned) + 10 stamina, row disappears.
+  UPDATE 2026-12-13 (Hans): Forest Encounter (shirt icon) = EQUIPMENT confirmed
+  by drops (hood/dagger/helmet, Team EXP +10, gold +1282, stamina 27->18,
+  salads 41->40). No Crystal spawn that day; Wedding=Keys, Blacksmith~Gold+,
+  Unavoidable/Ancient=Gold all skipped (optional tier).
   * FINAL CLAIM: after Time Rift 3/3 + Temple Relic sweep, Missions showed
     Complete-All-Daily Completed 1/1 even though Arena/GoF/Laws today were
     not done — its required set apparently excludes those (mechanism TBD;
