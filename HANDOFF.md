@@ -1,0 +1,111 @@
+# HANDOFF — Restart LangOtto work after reboot
+
+Created: 2026-12-11, just before user reboot.
+Goal project: supervised PvE daily-automation bot for **Langrisser Mobile (Global/EN, PC client)** —
+log in manually, then automate mail, friendship summon, daily missions, Secret Realm/daily sweeps, etc.
+
+## How to restart (paste this to the agent)
+
+> Read `HANDOFF.md` and `SCAN_NOTES.md` in this repo.
+> Verify the state listed there (game at `C:\langrisser`, reference projects, no re-cloning).
+> Then continue from "Pending checklist" step 1. Do not redo the installer download,
+> binary scan, or reference-project cleanup that are already done.
+
+## Verified state at handoff
+
+- Workspace: `<clone-dir>\LangOtto`
+  - `SCAN_NOTES.md` — full first-pass scan record (read this first)
+  - `HANDOFF.md` — this file
+  - `downloads\Langrisser_Setup_un_ob.zip` + `downloads\extracted\Langrisser_Setup.1.31.0.exe`
+  - `reference\MaaLangrisser` — ONLY reference project kept (see below)
+- Game installed: `C:\langrisser` — launcher at `Launcher\PDLauncher.exe`, shortcut
+  `C:\langrisser\Langrisser.lnk`; game in `client\`.
+  Base game downloaded, user reached login screen once, quit cleanly. No game process running at handoff.
+- An old empty folder may still exist (was locked by the user's
+  terminal/Explorer window). It is empty and obsolete.
+  CORRECTED 2026-12-12: folder was empty/unlocked and has been DELETED (see checklist item 1).
+
+## Key facts (from SCAN_NOTES.md — verify there, don't re-derive)
+
+- Unity 2022.3.62f2, IL2CPP x64: `GameAssembly.dll` 142.8 MB + `global-metadata.dat` 30.1 MB
+  (Il2CppDumper/Cpp2IL pair). Internal codename "BlackJack", assemblies `ProjectL*`.
+- HybridCLR hotfix `1.104.510` DLLs in `StreamingAssets\Hotfix\` (ProjectLGame/ProjectLConfig/
+  ProjectLLibClient...), Obfuz-obfuscated. Decompile read-only with ILSpy.
+- Asset bundles are plain UnityFS (renamed `.b`/`.en` etc.), openable in AssetStudio/AssetRipper.
+  Priority parse target: `StreamingAssets\ExportAssetBundle\configdata_configdata_abs.en` (26.8 MB).
+  CORRECTED 2026-12-12: `.en` is actually a 10,299 B UnityFS stub (`.cn` likewise);
+  full-size bundles are `.de` (29.1 MB) / `.ru` (31.6 MB) / others ~28 MB. Parse a
+  full-size locale bundle (`.de`/`.ru`) for structure, `.en` for English strings.
+- No named anti-cheat DLL seen in Plugins; protection = Obfuz + valid HK/GlobalSign signatures + PDLauncher.
+- Installer (already done, do NOT redo): from https://langrisser.zlongame.com/main.html PC button,
+  SHA256 in SCAN_NOTES.md, installed to default `C:\langrisser`.
+
+## Reference projects — do not re-clone removed ones
+
+- KEEP/use: `reference\MaaLangrisser` (youthsbc/MaaLangrisser @ 939eb5b, 2026-05-02) —
+  MaaFramework pipelines (28 JSON) + 81 templates for Global EN **emulator/ADB** client.
+  Task list is the spec for our PC bot: mail, friendship summon, daily/weekly missions,
+  Secret Realm, Ways of the Laws, Eternal Temple, Timeless Trial, Time Rift, bonds, Arena,
+  Floating Realm, world events, stop-app.
+- REMOVED (scanned, unhelpful, deleted): langbot-app/LangBot (LLM chat platform, no game code),
+  shangfire/LangrisserMobileBat (2021 outdated script), Daikou/LangrisserM (Spine asset dump only).
+
+## User decisions / constraints
+
+- Manual login OK (bot starts after user is in-game; login/captcha/2FA are user's).
+- Supervised MVP first (watch it run, kill-switch), unattended scheduling only later.
+- "Anything that works" on method (vision first; decompile/hook allowed) — ban risk acknowledged.
+- Install location `C:\langrisser` is intended (short path, no Program Files).
+
+## Pending checklist (continue here)
+
+1. Delete the obsolete empty folder if it still exists and is unlocked
+   (user closes any terminal/Explorer in it first). Verify `LangOtto` is the session workspace.
+   DONE 2026-12-11 (resumed session): deleted, was empty/unlocked. Workspace is `LangOtto`.
+2. Post-reboot sanity check: confirm `C:\langrisser\client\Langrisser.exe`,
+   `reference\MaaLangrisser\README.md`, and this file exist. No process should be running.
+   DONE 2026-12-11: all present, no game process running. NOTE discrepancy — see
+   SCAN_NOTES.md post-reboot section: `configdata_configdata_abs.en` is 10,299 B, not 26.8 MB.
+3. User launches `C:\langrisser\Langrisser.lnk`, logs in manually, gets to main screen,
+   sets a fixed window resolution, tells agent "at main screen".
+   DONE 2026-12-12: server corrected to the correct server / the main account Lv70 by agent pilot
+   (game must be piloted ELEVATED — see SCAN_NOTES pilot section, worker script).
+   Fixed client resolution 1280x720 (window 1302x776 physical @150% DPI).
+4. Agent captures PC-window screenshots, maps MaaLangrisser pipelines/tasks to PC screens.
+   IN PROGRESS/DONE for: title/server select, main, mail, summon/friendship, World map,
+   Secret Realm Daily Events (Aniki/Goddess/Training/Bonding), Missions, Gains.
+   Full supervised routine V1 executed 2026-12-12 — see SCAN_NOTES "Daily routine V1".
+   Since also mapped/executed: Bonds+Shard Sweep (GoF), Floating Realm Quick Claim,
+   Arena loop, Friends Give/Claim, Time Rift (Elite, round-robin 26-5/26-4/26-3),
+   Map Events (salad-icon sweeps), Delegated Battle/Deploy menu. Laws via Deploy
+   hourglass is the remaining discovery (round-robin law maps, 2 continuous battles).
+5. Read-only asset/code pass: ILSpy on Hotfix `ProjectLConfig.dll`; AssetStudio on
+   `configdata_configdata_abs.en` — identify daily/stage/gacha config tables.
+   CORRECTION: use a full-size locale bundle (`.de`/`.ru`), not the 10,299 B `.en` stub.
+6. Build supervised MVP (Python + OpenCV/OCR + Win32 input): launch/attach -> wait for manual
+   login signal -> dismiss popups -> mail -> friendship summon -> ONE daily sweep via in-game
+   auto/sweep -> log screenshots each step, ESC kill-switch, never spend paid currency unconfirmed.
+   SUPERVISED PILOT MVP EXECUTED 2026-12-12 via elevated PowerShell worker
+   (scripts\pilot_worker_elev.ps1, PostMessage/PrintWindow, sequence JSON commands):
+   mail + friendship x1 + Aniki x2 + Goddess + Missions claim (+70 stamina) + Training x2
+   + Bonding + Missions claim #2, all screenshot-verified at confirm dialogs, no paid
+   currency spent. Standalone template/OCR script (no per-click agent screenshots) is the
+   next build step over the next test-bed days; worker UAC once per session (see SCAN_NOTES).
+   POLICY UPDATE 2026-12-12 (user): Training School now x1 only (surplus EXP potions),
+   not x2. Missions bread amounts vary by account/day (the main account +70, the alt account +50 on claim #1).
+   Since also executed: GoF shard sweeps, Floating Realm, Arena x5, Friends, Time Rift
+   x3 round-robin + Map Event equipment sweep + final Missions claim (the main account + the alt account runs).
+7. Expand task-by-task from MaaLangrisser list; only then consider scheduling/unattended mode.
+   FUTURE (advanced, user 2026-12-12): Gate of Fate sweeps to build character stars —
+   per-hero max-gate sweeps by user priority. See SCAN_NOTES "Future planning — Gate of Fate".
+
+## Notes
+- Reboot was done by user after GitHub login in browser; no agent-side GitHub auth is needed.
+- Nothing was left running in background at handoff.
+- Desktop clone (2026-12-13): scripts use `$PSScriptRoot`-relative `captures\` paths
+  (no hardcoded username). Cursor coordinates are window-relative fractions of the
+  1302x776 window rect (1280x720 client @150% DPI on the laptop), computed from the
+  live window rect each click, so they scale to another machine IF the game runs
+  windowed at the same 1280x720 client size. Different DPI/title-bar height can shift
+  small targets a few px — re-pinpoint small icons by crop on the first desktop run.
+  Game must still be launched elevated (launcher) and worker relaunched elevated (1 UAC).
