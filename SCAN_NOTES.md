@@ -407,6 +407,92 @@ cap out; preserve last Daily Sweep):
     gold 10000+2000 also in same claim). Final Hans header: gold 189,650,551,
     crystal 7664, stamina 68/200. Laws discovery deferred (stamina/user pace).
 
+## Two runs per day / server reset (user, 2026-12-13)
+- Server daily reset is 22:00 PST. User usually splits automation into 2 runs/day
+  because routines are stamina-burning and there is no excess stamina / burger
+  refills to burn through: second run benefits from stamina regenerated between
+  runs (plus mid-routine Missions stamina-gift claims), instead of forcing the
+  whole routine into one session.
+- Bot scheduling implication: Run A (post-reset/morning) = stamina-efficient core
+  through Missions claim #1 (stamina gift); Run B (evening, before 22:00 reset) =
+  remaining stamina tasks (Training x1, Bonding, GoF, Time Rift x3 -> Map Events,
+  Laws via Delegated Battle) + Arena tickets + Friends/Floating, ending with a
+  FINAL Missions claim before reset (unclaimed completions expire at reset —
+  Hans Arena/GoF rewards were lost overnight 2026-12-11->12 that way).
+- Never auto-use burger/salad stamina refill items (verify Continuous Battle
+  Auto-Use toggles OFF before any Delegated Battle Begin).
+- USUAL SPLIT (user habit): Run A = most dailies; Time Rift deferred to the
+  later run. After Time Rift 3x in Run B, do the spawned Map Event only if
+  it is a good one (Crystal/Equipment); if no good spawn (only Gold/Keys/
+  Okay-tier), leave the Map Event for later (mission may go incomplete that
+  day rather than burning stamina/salads on low drops).
+- ETERNAL TEMPLE (user, 2026-12-13): not an official daily mission, but good
+  to sweep 1/1 per day. Located in Secret Realm with the other activities
+  (Daily Events list further down / Challenge Events — discovery needed:
+  banner position, stage list/max level, cost, drops). Treat as core daily
+  sweep x1 in Run A (presumably consumes 1 shared Daily Sweep; verify).
+- WEEKLY (user, 2026-12-13): "there is a weekly which I may do on the 15th"
+  (which weekly TBD — candidates: Relics of the Gods claim via Gains when
+  its timer expires, weekly Missions tabs). Confirm with user on the day.
+
+## Guild War / Delegated Battle (discovery 2026-12-13)
+- DEPLOY hourglass (World left icons, centre window ~(125,375)) -> Delegated
+  Battle menu: tabs All/Daily/Event. Daily = Secret Realm stage cards
+  (Carcosa 30, Aniki types 20, Shadow Lv70...); Event = current event
+  delegations (e.g. Descend! Tumultuous Throne! L70-A/B/C, cost 10).
+  Card click -> Continuous Battle config (count 1/30, +/-1/+/-10 buttons,
+  Estimated Stamina/Duration, Reselect/Begin Delegation); Reselect may not
+  respond - X top-right closes menu to World. Laws are intended to be done
+  via this Delegated Battle menu (user: "my way to do laws"): round-robin
+  law maps, 2 continuous battles (or 2 of 1 map is fine). Laws cards are
+  further down the Daily/All list (below Shadow row) - not yet reached.
+- GUILD EVENT -> GUILD WAR (Opened, Chances Left This Week 2/2): tower map
+  (Difficulty Catastrophe), red points counter 537. Towers: Lv60 64%,
+  Lv62 75%, Lv65 55%, Lv68 30%, Lv70 85% Domination (none dominated).
+  Tower click -> Stronghold Details: Team/Solo Attack + Team/Solo Sweep,
+  faction +40% combat note, "Achieve Total Domination to obtain" reward.
+  Solo Sweep -> Deployable Heroes: Quick Deploy fills 6x Lv70 = 420/420,
+  Points Obtainable 600/600 (Lv60 tower), Sweep button enables.
+  FARM RULE (user): if ALL towers dominated -> pick HIGHEST level towers;
+  if NOT all dominated -> pick LOWEST level undominated tower (Lv60 first).
+  Target: 5,000 guild event points (from 537). Solo Sweep farm only.
+  NEVER click Forfeit Round or the Dominate button (admin actions; user:
+  Dominate appears where Forfeit Round button is, different from tower
+  Domination %). Just sweep and farm.
+
+- HANS RUN 2 DONE 2026-12-13 (autonomous, stamina-tight 68 start): Mail,
+  Friendship x1 (vouchers 10->9), Aniki Jones+Adon, Missions#1 (bread+40),
+  Goddess (red dragon boss today, not Carcosa - boss rotates), Missions#2
+  (Goddess bread+30), Training x1 (new policy), Bonding (Shadow of Larcuss
+  Lv70 today), Eternal Temple x1, Guild farm, Missions final (Training/
+  Bonding gold24000). Final: gold 194,639,146, crystal 8745, stamina 26/200.
+- ETERNAL TEMPLE DONE (discovery+execution): Secret Realm Daily list below
+  Timeless Trial. Boss rotates daily (Valkyrie today). Stages Lv60/65/70
+  (Lv70 bottom/max as laid out, Cost 20), Challenge Chances 1/1 (single
+  attempt/day, separate from shared Daily Sweeps 7 pool - sweep consumed
+  both 1 chance + 1 Daily Sweep). Globe Lv70 -> Blessing popup (Sweeps
+  Left = shared pool count) -> Sweep -> Confirm "[Valkyrie Lv.70]" ->
+  Bond Keepsake rewards. Sweep MAX only (Lv70).
+- GUILD WAR FARM DONE: Deploy hourglass -> Delegated Battle menu (All/
+  Daily/Event tabs; card click opens Continuous Battle config - count
+  1/30, Estimated Stamina/Duration, Begin Delegation; Reselect unreliable,
+  X closes menu). Guild Event -> Guild War (Chances Left This Week 2/2):
+  towers Lv68 30%, Lv70 85%, Lv65 55%, Lv62 75%, Lv60 64% at start.
+  Solo Sweep flow: tower -> Stronghold Details -> Solo Sweep -> hero
+  selection (Quick Deploy fills 6xLv70=420, Points Obtainable cap by
+  tower: Lv60=600, Lv62=750, Lv65=900) -> Sweep (salad-button centre must
+  be crop-pinpointed, a tad high misses) -> Confirm solo sweep -> Point
+  Count popup (+500 base +100 Annihilation on first Lv60 sweep).
+  RESULTS: blue session points 537?->14590, red counter 537->5787 (red
+  stopped rising after Lv62 farm1 - milestone-driven, TBD). Lv60 + Lv62
+  towers now DOMINATED (green), Lv65 at 90% after 7 sweeps. Guild sweeps
+  cost 0 STAMINA (stamina unchanged 22->26 regen only over ~11 sweeps).
+  Bonus heroes (green Bonus Points tags) still plentiful after ~13 sweeps
+  (roster rotates). NEVER click Forfeit Round / Dominate button (admin;
+  Dominate appears where Forfeit is — different from tower Domination %).
+  LAWS still NOT located in Delegated list (below Shadow/Training rows,
+  scroll further in All/Daily) — remaining discovery: 2 continuous battles.
+
 ## Pending / next steps (in order)
 1. Delete empty locked `C:\Users\timda\projects\New folder` once user's terminal/Explorer in it is closed. DONE (see above).
 2. User launches game from `C:\langrisser\Langrisser.lnk`, logs in manually, reaches main screen.
