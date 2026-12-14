@@ -1,6 +1,7 @@
 # Elevated pilot worker: polls captures\pilot_cmd.json, executes click/capture via PostMessage, writes worker_done.json.
 # Stop by creating captures\worker.stop
 $base = Join-Path $PSScriptRoot "..\captures"
+if (-not (Test-Path $base)) { New-Item -ItemType Directory -Path $base -Force | Out-Null }
 $cmdPath = "$base\pilot_cmd.json"
 $donePath = "$base\worker_done.json"
 $stopPath = "$base\worker.stop"

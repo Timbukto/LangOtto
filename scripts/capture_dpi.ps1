@@ -27,7 +27,7 @@ public class W32b {
 }
 "@
 
-Write-Output "Screen Primary $($ [System.Windows.Forms.Screen]::PrimaryScreen.Bounds ) Working $($ [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea)"
+Write-Output "Screen Primary $([System.Windows.Forms.Screen]::PrimaryScreen.Bounds) Working $([System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea)"
 $p = Get-Process -Name Langrisser -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
 if (-not $p) { Write-Output "NO_PROCESS"; exit 0 }
 $hwnd = $p.MainWindowHandle
