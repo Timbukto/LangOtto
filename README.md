@@ -273,3 +273,7 @@ LangOtto/
 
 MIT — see [`LICENSE`](LICENSE). Unofficial fan project; Langrisser is a trademark
 of its respective owners.
+
+## Support this work
+
+If this playbook saves you clicks, an optional tiny sponsorship helps cover the cheap-model tokens used to build, test, and document it: [github.com/sponsors/Timbukto](https://github.com/sponsors/Timbukto). No pressure and no perks — just small models, supervised by a human. Run it supervised and watch it work: it will never spend your in-game currency unconfirmed, unlike my token budget.
