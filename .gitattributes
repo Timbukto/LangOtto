@@ -1,0 +1,6 @@
+# Line endings/binary handling (best practice, pinned 2026-12-15):
+# store text as LF in the repo; never eol-convert binaries.
+# *.reg files are UTF-16LE (regedit requirement) and must stay untouched.
+* text=auto eol=lf
+*.png binary
+*.reg binary
