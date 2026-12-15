@@ -552,6 +552,28 @@ cap out; preserve last Daily Sweep):
   compatibility with existing sequences/runbooks; semantics now "works at either
   integrity level, prefer de-escalated".
 
+## Future prep — OpenAI Skydive / video-stream computer use (noted 2026-12-15)
+- SOURCE: OpenAI, "Meet Skydive" (2026-12-14), https://openai.com/index/meet-skydive
+  Skydive (ChatGPT desktop app, macOS at launch; Windows "soon"; Pro / Business Premium;
+  GPT-6.1 Terra) replaces the screenshot->act->screenshot loop with a CONTINUOUS LIVE
+  VIDEO (+audio) stream of the desktop: the model watches while actions run, gaining
+  passage-of-time understanding. Claimed 17x (Default) / 26x (Fastest) response vs the
+  prior computer-use loop; OSWorld 2.1 tasks ~2 min vs ~11 min before, similar accuracy.
+  Images/audio are never stored; user input interrupts/prioritises; Esc x2 / stop button exits.
+  Usage draws on ChatGPT/Codex weekly limits (Pro 100: 5 h/wk .. Pro 500 Fastest: 2.7 h/wk).
+- WHY IT MATTERS HERE: LangOtto's current loop is exactly the old pattern (agent reads a
+  screenshot per click via the pilot worker), which is slow and token-heavy — visible in
+  Joint Battle team-join windows expiring during agent polling (2026-12-14). A video-stream
+  agent in this harness could watch battle animations / room countdowns continuously.
+- PREP (do now, no rewrite): keep automation as state-verified chunks in
+  `assets\checks.json` (template/pixel pre+postconditions, exception-capture on failure) —
+  these become the executable playbook a stream agent can run-and-watch. Keep window-scoped
+  `PrintWindow` capture at canonical 1280x720 (not full-desktop screen grabs) as the video
+  source equivalent; record timing-sensitive flows (JB expiry, X4/Anim-Off save, invite-dialog
+  measured centre) as notes, not polling loops. Do NOT attempt Skydive from this Windows /
+  screenshot-only session yet; pilot it, when Windows/video access exists here, on low-risk
+  navigation (World -> Missions progress check) before any combat.
+
 ## Pending / next steps (in order)
 1. Delete empty locked `<clone-dir>\New folder` once user's terminal/Explorer in it is closed. DONE (see above).
 2. STEP 0: apply de-escalation shim (`scripts\setup_no_uac.ps1`), user launches game from

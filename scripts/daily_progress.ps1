@@ -28,6 +28,7 @@ $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
 $p1 = Join-Path $capDir "daily_missions_p1_$stamp.png"
 $p2 = Join-Path $capDir "daily_missions_p2_$stamp.png"
 $p3 = Join-Path $capDir "daily_missions_p3_$stamp.png"
+$p4 = Join-Path $capDir "daily_missions_p4_$stamp.png"
 $claimPopup = Join-Path $capDir "daily_claim_popup_$stamp.png"
 $afterClaim = Join-Path $capDir "daily_missions_afterclaim_$stamp.png"
 $back = Join-Path $capDir "daily_world_return_$stamp.png"
@@ -46,8 +47,11 @@ function Get-Plan([long]$base) {
   $cmd3 = @{ id = $base + 2; action = 'sequence'; focusblip = $false; steps = @(
       @{ action = 'drag'; relx = 0.30; rely = 0.68; relx2 = 0.30; rely2 = 0.32; wait = 1800 }
     ); capture = 'printwindow'; out = $p3 }
-  $plan = @($cmd1, $cmd2, $cmd3)
-  $next = $base + 3
+  $cmdP4 = @{ id = $base + 3; action = 'sequence'; focusblip = $false; steps = @(
+      @{ action = 'drag'; relx = 0.30; rely = 0.68; relx2 = 0.30; rely2 = 0.32; wait = 1800 }
+    ); capture = 'printwindow'; out = $p4 }
+  $plan = @($cmd1, $cmd2, $cmd3, $cmdP4)
+  $next = $base + 4
   if (-not $NoClaim) {
     # Claim phase: Quick Claim (bottom-right on Missions screen, desktop-calibrated
     # centre (1175,720) in a 1316x823 window = rel (0.893,0.875)), verify ITEM CLAIMED
@@ -60,6 +64,8 @@ function Get-Plan([long]$base) {
       ); capture = 'printwindow'; out = $claimPopup }
     $cmdAfter = @{ id = $next + 1; action = 'sequence'; focusblip = $false; steps = @(
         @{ action = 'click'; relx = 0.072; rely = 0.164; wait = 2000 },
+        @{ action = 'drag'; relx = 0.30; rely = 0.32; relx2 = 0.30; rely2 = 0.68; wait = 1500 },
+        @{ action = 'drag'; relx = 0.30; rely = 0.32; relx2 = 0.30; rely2 = 0.68; wait = 1500 },
         @{ action = 'drag'; relx = 0.30; rely = 0.32; relx2 = 0.30; rely2 = 0.68; wait = 1500 },
         @{ action = 'drag'; relx = 0.30; rely = 0.32; relx2 = 0.30; rely2 = 0.68; wait = 1500 }
       ); capture = 'printwindow'; out = $afterClaim }
@@ -75,7 +81,7 @@ $plan = Get-Plan $baseId
 if ($DryRun) {
   Write-Output 'DRY RUN - no game interaction. Commands that would be sent:'
   foreach ($c in $plan) { Write-Output ($c | ConvertTo-Json -Depth 10 -Compress) }
-  Write-Output "Captures would be written to: $p1 ; $p2 ; $p3 $(if (-not $NoClaim) { "; claim popup: $claimPopup ; after-claim: $afterClaim" }) ; back-out: $back"
+  Write-Output "Captures would be written to: $p1 ; $p2 ; $p3 ; $p4 $(if (-not $NoClaim) { "; claim popup: $claimPopup ; after-claim: $afterClaim" }) ; back-out: $back"
   exit 0
 }
 
@@ -131,7 +137,7 @@ foreach ($c in $plan) {
 }
 if ($NoClaim) { Write-Output 'DAILY PROGRESS CHECK DONE (read-only (-NoClaim); no Claim/QuickClaim/GO clicked)' }
 else { Write-Output 'DAILY PROGRESS CHECK + CLAIM DONE (Quick Claim once after snapshot; GO never clicked)' }
-Write-Output "READ CAPTURES (pre-claim snapshot): $p1 ; $p2 ; $p3"
+Write-Output "READ CAPTURES (pre-claim snapshot): $p1 ; $p2 ; $p3 ; $p4"
 if (-not $NoClaim) { Write-Output "CLAIM VERIFY CAPTURES: popup=$claimPopup ; after-claim top page=$afterClaim (expect Got! seals, Daily badge cleared)" }
 Write-Output "Back-out capture: $back"
 Write-Output 'Compile rows (dedupe by mission name across pages): Completed / partial x/y / not started. Do not store balances; account label comes from the header in the capture, no DB.'
