@@ -616,6 +616,52 @@ exception screenshots + text logs.
   screenshot-only session yet; pilot it, when Windows/video access exists here, on low-risk
   navigation (World -> Missions progress check) before any combat.
 
+## Guild sweeps to 5k — practice run 2026-12-15 (anti-overflow method)
+User: at world screen, practice guild sweeps til 5k; previous Dec-13 farm
+"overflowed a lot" (blue points 537 -> 14,590, i.e. +9,590 past the 5,000 target).
+- COUNTERS CLARIFIED (verified live): header BLUE medal = Personal Total Points
+  (Personal Points Reward panel shows "Total Points" = blue value; Contribution
+  List ranks members by it). Header RED star = guild-coin currency balance
+  (same counter as Guild screen bottom) — NOT the 5k target. Red only rises on
+  reward-tier crossings (one sweep today gave +0 red); tier amounts seen: +700/
+  +1,225/+1,400 coins (+35,000..70,000 gold). Next-tier display on Point Count
+  popup: at blue 4,350 it read "650 till reward" = the 5,000 tier.
+- PER-SWEEP POINTS (full Quick Deploy 420/420, all Bonus heroes):
+  Lv62 = +625 base +125 annihilation = 750. Lv65 = +750 +150 = 900.
+  Annihilation = +20% of base EVERY sweep (not completion-only; repeated
+  identically on Lv65 sweeps 1-5). Points Obtainable panel = that total
+  (Lv62 750/750, Lv65 900/900 pattern; Lv60 presumed 600, Lv68/Lv70 untested).
+  Domination: each Lv65 sweep = +5% (55% -> 80% over 5 sweeps).
+- DOMINATED TOWERS ARE NOT CLICKABLE: after Lv62 became dominated, clicks on
+  both its pedestal (0.403,0.620) and flame icon (0.404,0.505) were no-ops —
+  no Stronghold panel opens, so a dominated tower cannot be sweep-farmed that
+  way. Only undominated towers open (farm rule still = lowest undominated).
+  (The old "if ALL dominated pick highest" rule is therefore untested/questionable.)
+- ANTI-OVERFLOW METHOD (use every run): (1) do ONE sweep, read Points Got deltas
+  for blue+red; (2) compute sweeps remaining to 5,000 from the measured delta;
+  (3) re-measure after each sweep (batched sequence, ONE screenshot per sweep:
+  the Point Count popup shows cumulative blue in "Points Got" + dim header);
+  (4) near target, prefer the undominated tower whose full-sweep delta lands
+  closest past 5,000 — do NOT hand-pick partial hero deploys (shuffled grid,
+  ~150pt granularity gains vs misclick/screenshot cost). Stop at first >=5,000.
+- BATCHED SWEEP SEQUENCE (desktop 1316x823 window fractions, verified):
+  dismiss Point Count (0.115,0.500) -> deploy-panel X (0.870,0.275) -> tower
+  (Lv65 0.817,0.450 / Lv62 0.403,0.620 pre-domination) -> Solo Sweep
+  (0.703,0.815) -> Quick Deploy (0.619,0.800) -> Sweep (0.746,0.800) ->
+  Confirm solo sweep? (0.575,0.665). Navigation: World Guild bottom-bar
+  (0.760,0.910) -> Guild Event (0.855,0.905) -> GUILD WAR banner (0.502,0.285).
+  NEVER Forfeit Round (bottom-left map button).
+- WORKER REPLAY LESSON: a restarted worker replays the last pilot_cmd.json
+  (lastId starts null) — today that re-clicked an old "back" command and opened
+  Player Info. Park the worker by leaving a harmless capture-only command as
+  the last cmd before stopping (done this run: guild24_park capture).
+- RESULT 2026-12-15: start blue 0 / red 2,787, towers Lv60+Lv70 dominated,
+  Lv62 95%, Lv65 55%, Lv68 50%. Sweeps: Lv62 x1 (+750, DOMINATED it) then
+  Lv65 x5 (+900 each) = blue 5,250 (overshoot +250 only), red 8,037,
+  Lv65 domination 80%. 6 sweeps total. Chances Left This Week was 1/2;
+  sweeps cost 0 stamina (unchanged pattern). Screenshots:
+  captures\guild0_world.png .. guild24_park.png. Worker stopped cleanly.
+
 ## Pending / next steps (in order)
 1. Delete empty locked `<clone-dir>\New folder` once user's terminal/Explorer in it is closed. DONE (see above).
 2. STEP 0: apply de-escalation shim (`scripts\setup_no_uac.ps1`), user launches game from
