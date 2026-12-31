@@ -1,5 +1,55 @@
 # HANDOFF — Restart LangOtto work after reboot
 
+## CURRENT STATE — 2026-12-31 00:30 PST (read this first)
+
+- Platform now also **Linux**: CachyOS/KDE Wayland, official PC client via
+  Proton in `~/Games/langrisser` (launcher + `client\`), 1280x720 window.
+  Windows playbook/scripts unchanged. See `LINUX.md`.
+- **Both launcher fixes done:** Windows Step 0 `RUNASINVOKER` UAC shim
+  (below/README); VC++ 2013 **x64** runtime install fixes the launcher's
+  "missing Visual C++" nag on **both** platforms (bundled installer only
+  adds x86; the check looks for the x64 Uninstall entry — clicking Confirm
+  re-installs x86 and never clears it). No elevation issue on Linux/Proton
+  (manifest ignored, runs as normal user; never run Proton under sudo).
+- **2026-12-30 completed (Linux):** Aniki round-robin Adon/Jones/Valan
+  Lv75, Goddess Thunder Dragon Lv75 x1, Training Cavalry Lv65 x1,
+  Bonding Rayguard Lv70 x1 (Daily Sweeps left 1/7 preserved), Arena
+  Prep-Skip-Battle flow 4W-1L (tickets 0/5, Received 12/12), Missions
+  Quick Claims x2, Friends Claim All, Mail already-claimed verified,
+  Free daily 10x Hero Summon, Friendship x1 on PC via XSendEvent orb drag
+  (voucher 16->15), GoF top-3 sweeps: Necroblade 29->32/150, Shurato
+  74->77/150, **Tidal Vindicator 146->149/150 (do NOT 3-gate sweep Tidal
+  again — max +1 gate to reach exactly 150, or promote first)**.
+- **Remaining at Dec-30 close:** Laws 0/1 (flow undiscovered — Delegated
+  Battle panel found via main hourglass icon; try Missions GO for Laws),
+  Consume 150/200/300 SR stamina at 120. Daily reset is 00:00 GMT-6
+  (= 22:00 PST); Dec-31 maintenance (01:00-02:00 GMT-6) done, compensation
+  mail (3 Advanced Crafter's Hammers + 50,000 Gold) waiting — claim first.
+- **Automation method (720p window):** XSendEvent direct-to-window clicks/
+  drags/wheel (`scripts/linux/xsend.py`) + XGetImage window capture
+  (`scripts/linux/ximg.py`) — works cross-desktop with no focus steal.
+  `/tmp` helpers are wiped on reboot: recopy from `scripts/linux/` first.
+  XTest warp/wheel/drag cannot reach a game window on another KDE desktop
+  (real cursor stays with the user); KWin activate scripts switch the
+  user's desktop — avoid both during automation. Popup buttons are often
+  right-of-centre: pixel-measure blue/red/gold bboxes per popup (Sweep
+  ~(798,625), Confirm ~(742,455) at 720p are proven). Summon orb clears
+  with XSendEvent drag (0.5,0.25->0.5,0.65, 24 steps) at prompt phase.
+  Missions-list scrolling is unresolved by any synthetic method — use GO
+  buttons / Events route instead of scrolling where possible.
+- **Do-nots:** never click paid summon buttons or the + crystal ticket
+  buys (verify FREE/cost labels by screenshot first); Training x1 only
+  (never Sweep Again there); preserve last Daily Sweep unless draining
+  stamina pre-reset is instructed; GoF cap check per hero before any
+  checkbox (owned+3 <= 150 for 5-star heroes); one game session at a
+  time (mobile login kicks the PC client mid-animation).
+- **Plan handed off 2026-12-31:** claim maintenance mail, try 2x Way of
+  Laws (stop and report if manual-only), free 10x + friendship x1,
+  Aniki x1, then shut the client down; rest later. Drain-stamina
+  alternative: repeat Goddess sweeps (Sweep Again) only if instructed.
+- Git: `main` synced at `980201a` at handoff time; commit/push doc and
+  helper updates at end of run (never commit `captures/`/`downloads/`).
+
 Created: 2026-12-11, just before user reboot.
 Goal project: supervised PvE daily-automation bot for **Langrisser Mobile (Global/EN, PC client)** —
 log in manually, then automate mail, friendship summon, daily missions, Secret Realm/daily sweeps, etc.
