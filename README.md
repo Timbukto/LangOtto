@@ -5,7 +5,15 @@ Unofficial, fan-made **supervised** daily-automation pilot for **Langrisser Mobi
 clicks/captures the game window from JSON command sequences. **Step 0 (do this
 first): de-escalate the launcher so the game runs WITHOUT admin/UAC** — then the
 worker and all scripts run from a normal shell. The old elevated-worker flow
-remains as a fallback for machines where the shim hasn't been applied.
+remains as a fallback for machines where the shim hasn't been applied. The
+same PC client also now runs on **Linux (CachyOS/Arch via Proton)** — see
+[`LINUX.md`](LINUX.md). Two launcher friction points are fixed: Step 0
+removes Windows UAC elevation (no game files modified),
+and installing the **VC++ 2013 x64** redistributable silences the launcher's
+"missing Visual C++ components" check on Windows and Linux/Proton alike
+(the bundled installer only adds x86, which never satisfies that check).
+On Linux there is no elevation issue to shim — Proton runs the launcher as
+your normal user, its `requireAdministrator` manifest notwithstanding.
 
 > Not affiliated with Zlongame, BlackJack, or the Langrisser publishers. Use at your
 > own risk: game automation can violate the game's terms of service and carries ban
@@ -28,6 +36,19 @@ verified (screenshot-checked, on two accounts, 2026-12-12):
   normal-integrity shell — including a worker `PrintWindow` capture of the login
   screen. `scripts\check_elevation.ps1` reports the state/verdict and the worker
   logs a WARNING on any elevation mismatch.
+- **Linux (CachyOS/Proton) verified 2026-12-30:** installer + PDLauncher
+  patch, in-game update, and saved-account login all work under Proton.
+  The recurring "missing Visual C++ components" nag was root-caused on
+  both platforms: the launcher checks the Uninstall registry for
+  **Microsoft Visual C++ 2013 Redistributable (x64)**, while the bundled
+  installer only adds x86 (clicking Confirm re-installs x86 and never
+  clears it). Installing the real x64 runtime fixes Windows and
+  Linux/Proton alike — no elevation shim is needed on Linux/Proton.
+  Dailies (Secret Realm sweeps, summons incl. the free daily 10x, Arena
+  via the new Prep Skip Battle flow, Gate of Fate top-3) have been
+  executed supervised via direct-to-window `XSendEvent` input; see
+  [`LINUX.md`](LINUX.md) and the dated logs in [`SCAN_NOTES.md`](SCAN_NOTES.md).
+  The PowerShell pilot worker itself remains Windows-only.
 - The exact click coordinates (window-relative fractions), sweep costs, daily caps,
   and gotchas are documented in [`SCAN_NOTES.md`](SCAN_NOTES.md) ("Daily routine V1"
   and the dated research logs). [`HANDOFF.md`](HANDOFF.md) is the session-restart
@@ -73,6 +94,11 @@ not applied Step 0.
   un-shimmed install it runs elevated and the worker fallback applies)
 - Manual login — the bot starts only after you are in-game. Login/captcha/2FA are
   always yours.
+- Linux (CachyOS/Arch): `proton-cachyos-slr` (or a recent GE-Proton) +
+  `umu-launcher` + `curl`/`unzip`; launch via
+  `scripts/linux/run-langrisser.sh`. No elevation shim is needed on Linux,
+  and the VC++ 2013 **x64** redistributable fix above applies on both
+  platforms. Full steps in [`LINUX.md`](LINUX.md).
 
 ## Step 0 (first): run the launcher without admin / UAC elevation
 
@@ -213,6 +239,7 @@ Notes:
 | `scripts\setup_no_uac.ps1` | **Step 0.** Applies (or with `-Undo`, removes) the `RUNASINVOKER` shim for `PDLauncher.exe` + `PDLaunch.bin`. Takes effect next launch. |
 | `scripts\check_elevation.ps1` | Reports shell vs. game elevation + shim state with a verdict (exit 0 = matched/de-escalated OK, 1 = mismatch/no process). Run it first every session. |
 | `scripts\pilot_worker_elev.ps1` | **Main entry point.** Persistent worker: polls `captures\pilot_cmd.json`, executes click/drag/wheel/sequence/check (optional focus-blip), captures screenshots, writes `worker_done.json`. Run at normal integrity in de-escalated mode; RunAs only as fallback vs. an elevated game. Logs elevation checks and warns on mismatch. Filename kept for compatibility. Stop via `captures\worker.stop`. |
+| `scripts/linux/run-langrisser.sh` | **Linux launcher.** Silent Proton install on first run, VC++ 2013 x64 runtime check/fix, then launches PDLauncher from `Launcher\` under Proton (no elevation involved). |
 | `scripts\pilot_elev.ps1` | One-shot **elevated** PostMessage click at `(RelX, RelY)` + screenshot + log. Fallback variant; prefer the worker/normal scripts after Step 0. |
 | `scripts\capture_dpi.ps1` | DPI-aware (per-monitor) screenshot of the game window. |
 | `scripts\capture_window.ps1` | Screenshot via `PrintWindow` with screen-copy fallback; lists processes. |
@@ -265,6 +292,7 @@ LangOtto/
 ├── README.md          ← you are here
 ├── HANDOFF.md         ← session restart / pending checklist
 ├── SCAN_NOTES.md      ← scan notes + daily-routine playbook (read first)
+├── LINUX.md           ← Linux (CachyOS/Proton) install, VC++ nag fix, automation notes
 ├── scripts/           ← PowerShell capture + pilot worker (see table above)
 └── captures/          ← created at runtime (gitignored): screenshots, pilot_cmd.json, worker logs
 ```
