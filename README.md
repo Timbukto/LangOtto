@@ -299,7 +299,7 @@ LangOtto/
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE). Unofficial fan project; Langrisser is a trademark
+GPL-3.0 — see [`LICENSE`](LICENSE). Unofficial fan project; Langrisser is a trademark
 of its respective owners.
 
 ## Support this work
