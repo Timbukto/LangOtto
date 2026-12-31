@@ -191,10 +191,26 @@ For driving the client from Linux (agent or scripted), in priority order:
    back to the user. One session at a time: mobile login kicks the PC
    client mid-animation, and its Confirm dialog may go unresponsive —
    reload the client rather than fighting it.
-8. **Known untested gap:** the summon-orb swipe-down via `XSendEvent` motion
-   (button held, 24 steps) has not yet been retried since the method switch;
-   XTest drags failed it repeatedly. If it still fails, one physical mouse
-   swipe is the accepted fallback — don't loop synthetic drags.
+8. **Drags via `XSendEvent` do register for summon orbs and banner lists**
+   (verified 2026-12-30: free-10× and friendship orbs cleared first try at
+   the prompt phase with a 24-step down-drag, button state set; the summon
+   banner list also scrolls this way). This is the post-fix behaviour —
+   pre-fix XTest drags failed the orb 15+ times. Some lists still won't
+   scroll by any synthetic method tried (Missions list: wheel and drags via
+   both XSendEvent and XTest) — route around them with GO buttons instead
+   of looping attempts.
+9. **Cross-desktop automation needs no focus tricks.** With the game moved
+   to a second KDE desktop, `XSendEvent` clicks/drags addressed to the game
+   window and `XGetImage` window captures (the `ximg` method) keep working
+   while the user works on Desktop 1 — no activation, warp, or desktop
+   switches. XTest warp/wheel/drag do **not** reach a Desktop-2 window
+   (the real Wayland cursor stays where the user left it), and KWin
+   `activeWindow` scripts switch the user's view — avoid both during
+   automation. Creating Desktop 2 via KWin scripting: guard with
+   `workspace.desktops.length >= 2` *before* assigning `w.desktops=[…]`
+   (assigning an undefined desktop segfaulted kwin_wayland once; the
+   session auto-restarted). X11 `SetInputFocus` alone does not switch
+   KDE desktops, but is unnecessary for XSendEvent flows.
 
 Uninstall: delete the prefix (`rm -rf ~/Games/langrisser`) — nothing else is touched.
 

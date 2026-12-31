@@ -352,6 +352,31 @@ cap out; preserve last Daily Sweep):
   leftmost each time, points 39742->39833 (net +91), Received 0->12/12
   (4 wins = max chest; 1 loss still caps at 12), crystal 14097->14112,
   medal 1437->1447. Never click the + ticket button (crystal purchase).
+- LINUX RUN 2026-12-30 (CachyOS/Proton, 720p window, XSendEvent input):
+  Aniki round-robin Adon+Jones+Valan Lv75 (Reward 3/3->0/3), Goddess
+  Thunder Dragon Carcosa Lv75 x1, Training Cavalry Tier11 Lv65 x1 (no
+  Sweep Again), Bonding Shadow of Rayguard Lv70 x1 (Daily Sweeps 1/7
+  preserved). Popup buttons pixel-measured at 720p: Blessing Sweep centre
+  ~(798,625) rel (.624,.869) — right-of-centre, eyeballing popup centre
+  misses left (a full failure cycle before measurement); Confirm
+  ~(742,455) rel (.580,.633); rewards Cancel varies with popup height —
+  measure red/blue bbox per popup. SR globe centres (bottom/max row):
+  Aniki (951,554), Goddess (963,542), Training (959,541), Bonding
+  (948,537). Free 10x Hero Summon completed (SR x20 + R dupes; one
+  network-error cycle first, FREE badge unconsumed on error). Friendship
+  x1 completed on PC via XSendEvent orb drag (0.5,0.25->0.5,0.65, 24 steps
+  after prompt phase) — first successful synthetic orb swipe on Linux;
+  voucher 16->15 verified.
+- GATE OF FATE 2026-12-30: Bonds Shard Sweep top-3 (most-recent order):
+  Necroblade 29/150->32 (+974g), Shurato 74/150->77 (+974g), Tidal
+  Vindicator 146/150->149 (+802g). Cap rule applied per hero: sweep only
+  if owned+3 <= 150 for 5-star heroes (check panel before touching
+  checkboxes; Sweep executes immediately, no confirm). Sword shortcut
+  centres at 720p (card bottom-right corners, y~320): col1 (845,320),
+  col2 (995,320), col3 (1112,320) — clicking card body opens detail
+  instead. Gate checkboxes pixel-sampled centres (1197,322/442/562) rel
+  (.935,.447/.614/.781) — clicks at x~1225 miss right. Sweep button
+  (1025,670) rel (.801,.931). Daily Chances 9->0; GoF mission claimed.
 - FRIENDS GIVE/CLAIM DONE 2026-12-12: World map Friends icon centre window
   ~(55,425) rel ~(0.042,0.548) [crop-pinpointed handshake icon; Maa client target
   (45,387) matches] -> FRIENDS screen (88/100 friends, rows with Lv/Online status
