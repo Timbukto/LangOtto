@@ -333,6 +333,25 @@ cap out; preserve last Daily Sweep):
   (one batch ticket appeared not to consume — verify before/after counts in bot).
   Batching lesson: whole-ticket blip sequences mostly work but chest-open step
   needs sustained click; do chest as separate sustained action + tap continue.
+- ARENA RETRAIN (new UI, Linux/720p, 2026-12-30): bottom Arena icon ->
+  APEX ARENA mode select -> ARENA panel (left, defense battles). Panel shows
+  tickets (5/5), points, Received victory-token bar (chests at 4/8/12).
+  Per ticket: leftmost CHALLENGE (rel ~(0.305,0.708) at 1280x720) ->
+  Preparation screen now has a SKIP BATTLE button bottom-left
+  (rel ~(0.277,0.868), badge x2) next to Auto Battle x2 and ATTACK ->
+  Skip Battle jumps straight to Skip Battle Results (Auto Battle x2:
+  WIN +24 pts/+3 victory pts/EXP60/rewards, LOSE -5/no rewards) ->
+  TAP TO CONTINUE bottom-right (rel ~(0.898,0.924)) -> Arena list
+  (chest thresholds auto-open on return; crystal/medal header increments).
+  Timing: wait ~4s after Challenge for Prep to load before Skip, and ~6s
+  after Tap Continue for list/chest transition before next Challenge —
+  shorter waits caused missed clicks (no ticket spent, verify count).
+  Old flow (Auto Battle -> ATTACK -> in-battle Skip top-left -> Skip
+  confirm -> sustained chest click) is superseded for ticket battles by
+  Prep Skip Battle. Results 2026-12-30: tickets 5/5->0/5, W/W/W/L/W vs
+  leftmost each time, points 39742->39833 (net +91), Received 0->12/12
+  (4 wins = max chest; 1 loss still caps at 12), crystal 14097->14112,
+  medal 1437->1447. Never click the + ticket button (crystal purchase).
 - FRIENDS GIVE/CLAIM DONE 2026-12-12: World map Friends icon centre window
   ~(55,425) rel ~(0.042,0.548) [crop-pinpointed handshake icon; Maa client target
   (45,387) matches] -> FRIENDS screen (88/100 friends, rows with Lv/Online status
